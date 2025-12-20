@@ -5771,7 +5771,7 @@
                                                 :class="{ active: selectedTime === 'nextVersion' }"
                                                 @click="selectedTime = 'nextVersion'">
                                                 <div class="time-header">
-                                                    <div class="time-title">歧行至破晓</div>
+                                                    <div class="time-title">无尽梦魇</div>
                                                     <div class="time-days">倒计时 {{ calculateDisplayDays('nextVersion') }} 天</div>
                                                 </div>
                                                 <div class="time-date">{{ formattedNextVersionDate }}</div>
@@ -9299,7 +9299,7 @@
 
                     // 卡池按钮
                     poolDates: {
-                        nextVersion: new Date(2025, 10, 20),  // 2025年11月20日
+                        nextVersion: new Date(2026, 0, 13),  // 2026年1月13日
                         newYear: new Date(2026, 1, 12)        // 2026年2月12日
                     },
                     selectedTime: savedData?.selectedTime || 'nextVersion', // 默认选择左边
@@ -9562,8 +9562,8 @@
                     activitySchedule: [
                         { start: '2025-10-23', end: '2025-11-20', title: '妄夜迷章' },
                         { start: '2025-11-20', end: '2025-12-18', title: '歧行至破晓' },
-                        { start: '2025-12-18', end: '2026-01-15', title: '猫眼三姐妹联动' },
-                        { start: '2026-01-15', end: '2026-02-12', title: '无尽梦魇版本' },
+                        { start: '2025-12-18', end: '2026-01-13', title: '猫眼三姐妹联动' },
+                        { start: '2026-01-13', end: '2026-02-12', title: '无尽梦魇版本' },
                         { start: '2026-02-12', end: '2026-03-12', title: '新年版本' }
                     ],
                     // 活动完成奖励
@@ -9576,9 +9576,9 @@
                     activityRerunMode: savedData?.activityRerunMode || {
                         '妄夜迷章': false,
                         '歧行至破晓': false, 
-                        '1218-0115活动（⚠️估算）': false,
-                        '0115-0212活动（⚠️估算）': false,
-                        '新年活动（⚠️估算）': false
+                        '猫眼三姐妹联动': false,
+                        '无尽梦魇版本': false,
+                        '新年活动': false
                     },
                     // 诡境余音
                     remainingEchoActive: savedData?.remainingEchoActive !== undefined ? savedData.remainingEchoActive : false,
@@ -11448,20 +11448,20 @@
                     if (this.selectedTime === 'newYear') {
                         if (!this.calculateToPoolEnd) {
                             // 卡池开放当天：35张（歧行至破晓的24 + 新年的11）
-                            totalLimitedCoupons += this.otherEstimateSwitchStates.signInReward ? 11 : 35;
+                            totalLimitedCoupons += this.otherEstimateSwitchStates.signInReward ? 0 : 11;
                         } else {
                             // 卡池结束当天：48张（歧行至破晓的24 + 新年的24）
-                            totalLimitedCoupons += this.otherEstimateSwitchStates.signInReward ? 24 : 48;
+                            totalLimitedCoupons += this.otherEstimateSwitchStates.signInReward ? 0 : 24;
                         }
                     } 
                     // 如果选择了歧行至破晓版本
                     else {
                         if (!this.calculateToPoolEnd) {
                             // 卡池开放当天：11张
-                            totalLimitedCoupons += this.otherEstimateSwitchStates.signInReward ? 0 : 11;
+                            totalLimitedCoupons += this.otherEstimateSwitchStates.signInReward ? 0 : 0;
                         } else {
                             // 卡池结束当天：24张
-                            totalLimitedCoupons += this.otherEstimateSwitchStates.signInReward ? 0 : 24;
+                            totalLimitedCoupons += this.otherEstimateSwitchStates.signInReward ? 0 : 0;
                         }
                     }
                     
@@ -11508,7 +11508,7 @@
                     
                     // 歧行至破晓版本的600异方晶
                     if (!this.otherEstimateSwitchStates.previewCode) {
-                        totalCrystal += 600;
+                        totalCrystal += 0;
                     }
                     
                     // 新年版本的600异方晶（如果选择了新年版本）
@@ -11525,13 +11525,13 @@
                     
                     // 如果选择了新年版本
                     if (this.selectedTime === 'newYear') {
-                        // 新年版本：1000异方晶（歧行至破晓300 + 12月18-1月15版本200 + 1月15-2月12版本200 + 新年版本300）
-                        totalCrystal += this.otherEstimateSwitchStates.maintenance ? 700 : 1000;
+                        // 新年版本：500异方晶（ 无尽梦魇版本200 + 新年版本300）
+                        totalCrystal += this.otherEstimateSwitchStates.maintenance ? 300 : 500;
                     } 
-                    // 如果选择了歧行至破晓版本
+                    // 如果选择了无尽梦魇版本
                     else {
-                        // 歧行至破晓版本：300异方晶
-                        totalCrystal += this.otherEstimateSwitchStates.maintenance ? 0 : 300;
+                        // 无尽梦魇版本：200异方晶
+                        totalCrystal += this.otherEstimateSwitchStates.maintenance ? 0 : 200;
                     }
                     
                     return totalCrystal;
@@ -11550,11 +11550,11 @@
                     // 如果选择了新年版本
                     if (this.selectedTime === 'newYear') {
                         if (!this.calculateToPoolEnd) {
-                            // 卡池开放当天：600异方晶（歧行至破晓200 + 12月18-1月15版本200 + 1月15-2月12版本200）
-                            totalCrystal += this.otherEstimateSwitchStates.maintenanceRepair ? 400 : 600;
+                            // 卡池开放当天：400异方晶（猫眼三姐妹版本200 + 无尽梦魇版本200）
+                            totalCrystal += this.otherEstimateSwitchStates.maintenanceRepair ? 200 : 400;
                         } else {
-                            // 卡池结束当天：800异方晶（歧行至破晓200 + 12月18-1月15版本200 + 1月15-2月12版本200 + 新年版本200）
-                            totalCrystal += this.otherEstimateSwitchStates.maintenanceRepair ? 600 : 800;
+                            // 卡池结束当天：600异方晶（猫眼三姐妹版本200 + 无尽梦魇版本200 + 新年版本200）
+                            totalCrystal += this.otherEstimateSwitchStates.maintenanceRepair ? 400 : 600;
                         }
                     } 
                     // 如果选择了歧行至破晓版本
