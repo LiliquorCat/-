@@ -247,7 +247,7 @@
 
         /* 当侧边栏显示时，整个页面向右移动 */
         .page-wrapper.with-sidebar {
-            margin-left: 280px;
+            margin-left: 260px;
         }
 
         /* 主要内容容器 */
@@ -367,14 +367,13 @@
             top: 0;
             left: 0;
             bottom: 0;
-            width: 280px;
-            background: #2a2a2a;
-            border-right: 2px solid #333333;
+            width: 260px;
+            background: #212121;
+            border-right: 1px solid #333333;
             z-index: 1000;
             transform: translateX(-100%);
-            animation: slideInLeft 0.3s ease forwards;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3), 
-                        inset 0 0 0 1px rgba(255, 107, 107, 0.2);
+            animation: slideInLeft 0.22s ease forwards;
+            box-shadow: 4px 0 18px rgba(0,0,0,0.28);
         }
 
         /* 滑入动画 */
@@ -387,90 +386,130 @@
             }
         }
 
-        /* 侧边栏锁链装饰 */
-        .side-menu-overlay::after {
-            content: "⛓️";
-            position: absolute;
-            top: -10px;
-            right: 10px;
-            font-size: 16px;
-            color: #8B0000;
-            opacity: 0.7;
-        }
-
-        /* 侧边菜单头部 - 卡片风格 */
-        .side-menu-header {
-            background: #333333;
-            padding: 20px;
-            border-bottom: 1px solid #444444;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 8px 8px 0 0;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
-
-        /* 侧边菜单标题 */
-        .side-menu-header h3 {
-            color: #FF6B6B;
-            margin: 0;
-            font-size: 18px;
-            font-weight: bold;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-        }
-
-        /* 侧边菜单内容区域 */
-        .side-menu-content {
-            padding: 20px;
-            flex: 1;
+        .side-menu {
+            height: 100%;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
+        }
+
+        .side-menu-header {
+            height: 56px;
+            flex: none;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #333333;
+        }
+
+        .side-menu-brand {
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            color: #9e9e9e;
+        }
+
+        .side-menu-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 8px 16px;
+        }
+
+        /* 分组列表 */
+        .drawer-navigation {
+            --nav-primary: #FF6B6B;
+            --nav-text: #e6e6e6;
+            --nav-muted: #9e9e9e;
+            --nav-hover: rgba(255,255,255,0.06);
+            --nav-active: rgba(255,107,107,0.14);
+        }
+
+        .nav-group {
+            margin-bottom: 6px;
+        }
+
+        .nav-group-header {
+            width: 100%;
+            height: 42px;
+            display: flex;
+            align-items: center;
             gap: 12px;
-            margin-top: 20px;
-        }
-
-        /* 侧边菜单项 - 卡片按钮风格 */
-        .side-menu-item {
-            padding: 16px 20px;
-            background: #333333;
-            border: 2px solid #444444;
+            padding: 0 12px;
+            border: 0;
             border-radius: 8px;
-            color: #FF6B6B;
-            font-size: 16px;
-            font-weight: bold;
+            background: transparent;
+            color: var(--nav-muted);
+            font-size: 13px;
+            font-weight: 500;
             cursor: pointer;
-            transition: all 0.3s ease;
             text-align: left;
-            text-shadow: 0 1px 1px rgba(0,0,0,0.5);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            position: relative;
-            margin-top: 10px;
+            transition: background 0.18s ease, color 0.18s ease;
         }
 
-        /* 菜单项悬停效果 */
-        .side-menu-item:hover {
-            background: #3a3a3a;
-            border-color: #FF4500;
-            color: #FF4500;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+        .nav-group-header:hover {
+            background: var(--nav-hover);
+            color: var(--nav-text);
         }
 
-        /* 菜单项激活状态（当前选中页面） */
-        .side-menu-item.active {
-            background: #8B0000;
-            border-color: #FF4500;
-            color: white;
-            box-shadow: 0 0 15px rgba(255, 69, 0, 0.5);
-            transform: translateY(-1px);
+        .nav-icon {
+            width: 18px;
+            height: 18px;
+            flex: none;
         }
 
-        /* 菜单项激活状态的锁链装饰 */
-        .side-menu-item.active::before {
-            content: "🔗";
-            position: absolute;
-            right: 15px;
-            font-size: 14px;
+        .nav-group-title {
+            flex: 1;
+        }
+
+        .nav-chevron {
+            width: 16px;
+            height: 16px;
+            flex: none;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-group:not(.nav-group--open) .nav-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .nav-group-items {
+            padding: 2px 0 4px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nav-item {
+            width: 100%;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--nav-text);
+            font-size: 13px;
+            font-weight: 400;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--nav-hover);
+        }
+
+        .nav-item.active {
+            background: var(--nav-active);
+            color: var(--nav-primary);
+            font-weight: 500;
+        }
+
+        .nav-item .nav-icon {
+            opacity: 0.9;
         }
 
         /* ==================== 计算器页面样式 ==================== */
@@ -2881,47 +2920,26 @@
 
         /* === 白天模式下的侧边栏样式 === */
 
-        /* 侧边栏容器 */
         .light-mode .side-menu-overlay {
             background: #ffffff;
-            border-right: 2px solid #d5dbdb;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            border-right-color: #eceff1;
+            box-shadow: 4px 0 18px rgba(0,0,0,0.08);
         }
 
-        .light-mode .side-menu-overlay::after {
-            color: #2c3e50;
-        }
-
-        /* 菜单头部 */
         .light-mode .side-menu-header {
-            background: #2c3e50;
-            border-bottom: 1px solid #bdc3c7;
+            border-bottom-color: #eceff1;
         }
 
-        .light-mode .side-menu-header h3 {
-            color: #ecf0f1;
+        .light-mode .side-menu-brand {
+            color: #90a4ae;
         }
 
-        /* 菜单项 */
-        .light-mode .side-menu-item {
-            background: #ecf0f1;
-            border: 2px solid #bdc3c7;
-            color: #2c3e50;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .light-mode .side-menu-item:hover {
-            background: #d5dbdb;
-            border-color: #95a5a6;
-            color: #2c3e50;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-        }
-
-        .light-mode .side-menu-item.active {
-            background: #2980b9;
-            border-color: #2980b9;
-            color: white;
-            box-shadow: 0 0 15px rgba(41, 128, 185, 0.5);
+        .light-mode .drawer-navigation {
+            --nav-primary: #2980b9;
+            --nav-text: #2c3e50;
+            --nav-muted: #607d8b;
+            --nav-hover: rgba(0,0,0,0.045);
+            --nav-active: rgba(41,128,185,0.10);
         }
 
         /* 卡片 - 牢房风格 */
@@ -3851,7 +3869,6 @@
 
         .light-mode .menu-btn.active,
         .light-mode .menu-toggle-btn.active,
-        .light-mode .side-menu-item.active,
         .light-mode .character-development-btn.active,
         .light-mode .dispatch-btn.active,
         .light-mode .main-story-btn.active,
@@ -3885,61 +3902,43 @@
 
         /* === 侧边栏移动端适配 === */
         @media (max-width: 768px) {
-            /* 移动端侧边菜单改为覆盖模式 */
             .side-menu-overlay {
-                width: 250px;
+                width: 248px;
                 top: 0;
-                z-index: 1001; /* 提高层级确保在内容之上 */
-                /* 移除transform动画，使用覆盖效果 */
+                z-index: 1001;
             }
-            
-            /* 移动端页面包装器不需要移动 */
+
             .page-wrapper.with-sidebar {
                 margin-left: 0 !important;
             }
-            
-            /* 菜单头部内边距调整 */
+
             .side-menu-header {
-                padding: 15px;
+                height: 52px;
+                padding: 0 14px;
             }
-            
-            .side-menu-header h3 {
-                font-size: 16px;
-            }
-            
-            /* 菜单内容区域内边距调整 */
+
             .side-menu-content {
-                padding: 15px;
-                gap: 10px;
+                padding: 8px 6px 14px;
             }
-            
-            /* 菜单项样式调整 */
-            .side-menu-item {
-                padding: 14px 16px;
-                font-size: 14px;
-            }
-            
-            /* 缩小锁链装饰 */
-            .side-menu-overlay::after {
-                font-size: 14px;
-                top: -8px;
-                right: 8px;
+
+            .nav-group-items {
+                padding-left: 6px;
             }
         }
 
         @media (max-width: 480px) {
             .side-menu-overlay {
-                width: 220px;
+                width: 224px;
             }
-            
-            .side-menu-item {
-                padding: 12px 14px;
-                font-size: 13px;
+
+            .nav-group-header {
+                padding: 0 10px;
+                font-size: 12px;
             }
-            
-            .side-menu-content {
-                padding: 12px;
-                gap: 8px;
+
+            .nav-item {
+                padding: 0 10px;
+                font-size: 12px;
             }
         }
 
@@ -5837,17 +5836,62 @@
             <div v-if="showSideMenu" class="side-menu-overlay">
                 <div class="side-menu">
                     <div class="side-menu-header">
-                        <h3>页面导航</h3>
+                        <span class="side-menu-brand">导航</span>
                     </div>
-                    <div class="side-menu-content">
-                        <button class="side-menu-item" @click="switchPage('calculator')" :class="{ active: currentPage === 'calculator' }">
-                            📊 攒抽计算器
-                        </button>
-                        <button class="side-menu-item" @click="switchPage('valueAnalysis')" :class="{ active: currentPage === 'valueAnalysis' }">
-                            💰 礼包性价比
-                        </button>
+                    <div class="side-menu-content drawer-navigation" role="list">
+                        <div class="nav-group" :class="{ 'nav-group--open': sideGroups.tools }">
+                            <button class="nav-group-header" @click="toggleNavGroup('tools')">
+                                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 7h4V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><path d="M10 7V5h4v2"/>
+                                </svg>
+                                <span class="nav-group-title">一图流工具箱</span>
+                                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M7 14l5-5 5 5"/>
+                                </svg>
+                            </button>
+                            <div v-show="sideGroups.tools" class="nav-group-items" role="group">
+                                <button class="nav-item" @click="switchPage('calculator')" :class="{ active: currentPage === 'calculator' }">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 6h15a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a2 2 0 0 1-2-2V6z"/><path d="M3 11h18"/><path d="M16 15h2"/>
+                                    </svg>
+                                    <span>攒抽计算器</span>
+                                </button>
+                                <button class="nav-item" @click="switchPage('valueAnalysis')" :class="{ active: currentPage === 'valueAnalysis' }">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/>
+                                    </svg>
+                                    <span>礼包性价比</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="nav-group" :class="{ 'nav-group--open': sideGroups.info }">
+                            <button class="nav-group-header" @click="toggleNavGroup('info')">
+                                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>
+                                </svg>
+                                <span class="nav-group-title">其他信息</span>
+                                <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M7 14l5-5 5 5"/>
+                                </svg>
+                            </button>
+                            <div v-show="sideGroups.info" class="nav-group-items" role="group">
+                                <button class="nav-item" @click="showWebpageInfo" :class="{ active: showModal && currentModal === 'info' }">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5z"/><path d="M8 9h7M8 13h7"/>
+                                    </svg>
+                                    <span>网页说明</span>
+                                </button>
+                                <button class="nav-item" @click="showFeedback" :class="{ active: showModal && currentModal === 'feedback' }">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>
+                                    </svg>
+                                    <span>反馈与更新</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                </div>    
+                </div>
             </div>
             
             <!-- 主要内容区域 -->
@@ -8521,6 +8565,7 @@
                     // 侧边菜单栏控制
                     showSideMenu: savedData.showSideMenu !== undefined ? savedData.showSideMenu : true, // 默认显示
                     currentPage: 'calculator', // 当前页面：calculator-攒抽计算器, valueAnalysis-礼包性价比
+                    sideGroups: { tools: true, info: true }, // 侧边栏分组展开状态
 
                     // 记录当前展开的礼包
                     expandedPackage: null,
@@ -11991,6 +12036,11 @@
                 toggleSideMenu() {
                     this.showSideMenu = !this.showSideMenu;
                     this.saveToLocalStorage();
+                },
+
+                // 切换侧边栏分组展开状态
+                toggleNavGroup(group) {
+                    this.sideGroups[group] = !this.sideGroups[group];
                 },
 
                 // 处理页面点击事件
