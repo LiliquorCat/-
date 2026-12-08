@@ -6905,6 +6905,24 @@
                                             </div></div>
                                         </div>
 
+                                        <!-- 装束收集 -->
+                                        <div class="sub-section">
+                                            <h3 class="sub-title">装束收集</h3>
+                                            <div v-for="item in costumeCollectionItems" :key="item.key" style="margin-top: 15px;">
+                                                <h4 class="score-title">{{ item.name }}</h4>
+                                                <div class="action-summary">
+                                                    <div class="summary-header action-summary-header"><div class="summary-header-inner">
+                                                        <span class="summary-text action-summary-text">{{ item.pieces[costumeCollection[item.key]] }} 件</span>
+                                                        <span class="summary-crystal action-summary-crystal"><img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ item.crystals[costumeCollection[item.key]] }}</span>
+                                                    </div></div>
+                                                    <div class="slider-container">
+                                                        <input type="range" v-model.number="costumeCollection[item.key]" min="0" :max="item.pieces.length - 1" step="1" class="score-slider">
+                                                        <div class="slider-value">{{ item.pieces[costumeCollection[item.key]] }} 件 · 剩余 {{ item.crystals[costumeCollection[item.key]] }} 异方晶可领</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
                                         <!-- 常驻活动 -->
                                         <div class="sub-section">
                                             <h3 class="sub-title">常驻活动</h3>
@@ -7674,6 +7692,114 @@
                                                     <span class="switch-label">本期已完成</span>
                                                 </div>
                                             </div>
+                                        </div>
+
+                                        <!-- 三体联动 -->
+                                        <div class="sub-section" v-if="!isActivityExpired('threeBodyLinkage')">
+                                            <h3 class="sub-title">三体联动（12-09 至 01-06）</h3>
+
+                                            <!-- 活动奖励 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">活动奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.rewardCompleted ? 0 : 800 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.rewardCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 活动商店 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">活动商店：</span>
+                                                    <span class="item-value">
+                                                        <img :src="ticketIcon" class="resource-icon" alt="搜索令"> {{ threeBodyLinkage.shopRedeemed ? 0 : 3 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.shopRedeemed">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已兑换</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 三体假说 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">三体假说：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.hypothesisCompleted ? 0 : 250 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.hypothesisCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 疑凶追影 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">疑凶追影：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.suspectChaseCompleted ? 0 : 70 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.suspectChaseCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 登录奖励 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">登录奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="limitedCouponIcon" class="resource-icon" alt="限定券"> {{ threeBodyLinkage.loginRewardCompleted ? 0 : 10 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.loginRewardCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 签到奖励：按日期里程碑计算，晚于今天才计入；开关打开不计入 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">签到奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="limitedCouponIcon" class="resource-icon" alt="限定券"> {{ threeBodySignInCoupons }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.signInCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
                                         </div>
                                     </div>
                                 </div>
@@ -8731,7 +8857,7 @@
         });
 
         // 以下活动模块默认折叠（仅影响初始展开状态，点击标题仍可展开）
-        const collapsedActivityTitles = ['恩慈余光', '公会战', '红岸寻声'];
+        const collapsedActivityTitles = ['恩慈余光', '公会战', '红岸寻声', '三体联动'];
 
         calculator.querySelectorAll('.right-panel .section-content > .sub-section').forEach(section => {
             const directTitle = Array.from(section.children).find(child => child.matches('h3.sub-title'));
@@ -9811,6 +9937,26 @@
                         madEvil: false
                     },
 
+                    // 装束收集数据：各滑块存储挡位索引（从0开始），显示与计入均为对应挡位的异方晶数
+                    costumeCollectionItems: [
+                        { key: 'rareShadow', name: '珍奇瑰影', pieces: [0, 1, 2, 3, 5, 7, 8], crystals: [600, 500, 400, 300, 200, 100, 0] },
+                        { key: 'disFashion', name: '狄斯风尚', pieces: [0, 5, 10, 15, 20, 25, 30, 35, 45, 50, 55, 65, 70, 75, 80, 85, 90], crystals: [800, 750, 700, 650, 600, 550, 500, 450, 400, 350, 300, 250, 200, 150, 100, 50, 0] },
+                        { key: 'dramaPerson', name: '戏中人', pieces: [0, 5, 10, 15, 20, 25, 30, 35, 45, 50, 55, 65, 70, 75, 80, 85, 90], crystals: [800, 750, 700, 650, 600, 550, 500, 450, 400, 350, 300, 250, 200, 150, 100, 50, 0] },
+                        { key: 'encounterKey', name: '邂逅之钥', pieces: [0, 3, 6, 9, 12, 15, 21, 24, 27], crystals: [400, 350, 300, 250, 200, 150, 100, 50, 0] },
+                        { key: 'directorSpecial', name: '局长特辑', pieces: [0, 2, 4, 6, 8, 10, 14, 16, 20], crystals: [400, 350, 300, 250, 200, 150, 100, 50, 0] }
+                    ],
+                    costumeCollection: (() => {
+                        const saved = savedData?.costumeCollection || {};
+                        const clamp = (v, max) => Math.min(max, Math.max(0, Math.floor(Number(v ?? 0) || 0)));
+                        return {
+                            rareShadow: clamp(saved.rareShadow, 6),
+                            disFashion: clamp(saved.disFashion, 16),
+                            dramaPerson: clamp(saved.dramaPerson, 16),
+                            encounterKey: clamp(saved.encounterKey, 8),
+                            directorSpecial: clamp(saved.directorSpecial, 8)
+                        };
+                    })(),
+
                     // 记忆复现数据
                     memoryReviewThreshold: savedData?.memoryReviewThreshold ?? 0,
 
@@ -9921,7 +10067,8 @@
                     activityList: [
                         { id: 'mercyAfterglow', name: '恩慈余光', dateRange: '2026-11-11 至 2026-12-09', endDate: '2026-12-09' },
                         { id: 'guildWar', name: '公会战', dateRange: '2026-11-25 至 2026-12-09', endDate: '2026-12-09' },
-                        { id: 'redShore', name: '红岸寻声', dateRange: '2026-12-02 至 2027-01-06', endDate: '2027-01-06' }
+                        { id: 'redShore', name: '红岸寻声', dateRange: '2026-12-02 至 2027-01-06', endDate: '2027-01-06' },
+                        { id: 'threeBodyLinkage', name: '三体联动', dateRange: '2026-12-09 至 2027-01-06', endDate: '2027-01-06' }
                     ],
                     // 活动完成奖励
                     activityCompleted: savedData?.activityCompleted || {},
@@ -9964,6 +10111,16 @@
                         invite3Completed: false,
                         scoreCompleted: false,
                         ...(savedData?.redShoreEcho || {})
+                    },
+                    // 三体联动活动（2026-12-09 至 2027-01-06）：开关关闭计入，打开不计入
+                    threeBodyLinkage: {
+                        rewardCompleted: false,
+                        shopRedeemed: false,
+                        hypothesisCompleted: false,
+                        suspectChaseCompleted: false,
+                        loginRewardCompleted: false,
+                        signInCompleted: false,
+                        ...(savedData?.threeBodyLinkage || {})
                     },
 
                     monthlyCardCount: savedData?.monthlyCardCount || 0, // 额外购买月卡数量
@@ -10322,12 +10479,38 @@
                         this.mercySignInCoupons;
                 },
 
+                // 三体联动-签到奖励限定券：与恩慈余光一致按日期发放，晚于今天才计入；本期已完成（打开）则不计入，活动过期归零
+                threeBodySignInCoupons() {
+                    if (this.isActivityExpired('threeBodyLinkage') || this.threeBodyLinkage.signInCompleted) return 0;
+                    const schedule = [
+                        { date: '2026-12-09', count: 1 },
+                        { date: '2026-12-10', count: 2 },
+                        { date: '2026-12-11', count: 1 },
+                        { date: '2026-12-12', count: 2 },
+                        { date: '2026-12-13', count: 1 },
+                        { date: '2026-12-14', count: 1 },
+                        { date: '2026-12-15', count: 2 }
+                    ];
+                    const today = this.todayStart;
+                    return schedule.reduce((sum, item) => {
+                        return sum + (new Date(item.date + 'T00:00:00') > today ? item.count : 0);
+                    }, 0);
+                },
+
+                // 三体联动限定券：登录奖励10张（关闭计入）+ 签到奖励（按日期计算），活动过期归零
+                threeBodyLimitedCoupons() {
+                    if (this.isActivityExpired('threeBodyLinkage')) return 0;
+                    return (this.threeBodyLinkage.loginRewardCompleted ? 0 : 10) +
+                        this.threeBodySignInCoupons;
+                },
+
                 // 统计所有模块的限定券（用于顶部资源显示）
                 totalAllLimitedCoupons() {
                     return this.previewLiveMailCoupons +
                         this.trackingSpecialTotalLimitedCoupons +
                         this.mercyLimitedCoupons +
-                        this.mercyOtherLimitedCoupons;
+                        this.mercyOtherLimitedCoupons +
+                        this.threeBodyLimitedCoupons;
                 },
 
                 // 分模块抽数数据（饼状图）
@@ -10372,7 +10555,7 @@
                     // 3. 活动奖励模块
                     const activityCrystal = this.activityRewardsCrystal;                        // 活动奖励模块的异方晶总量
                     const activityTickets = this.activityRewardsTickets;                        // 活动奖励模块的搜索令总量
-                    const activityPulls = Math.floor(activityCrystal / 180) + activityTickets + this.mercyLimitedCoupons + this.mercyOtherLimitedCoupons;  // 活动奖励模块总抽数 = 异方晶抽数 + 搜索令抽数 + 恩慈余光限定券（收录+登录+签到）
+                    const activityPulls = Math.floor(activityCrystal / 180) + activityTickets + this.mercyLimitedCoupons + this.mercyOtherLimitedCoupons + this.threeBodyLimitedCoupons;  // 活动奖励模块总抽数 = 异方晶抽数 + 搜索令抽数 + 恩慈余光限定券 + 三体联动限定券
                     
                     // 4. 潜在资源模块
                     const potentialCrystal = this.otherSystemsCrystal;                            // 潜在资源模块的异方晶总量
@@ -10481,6 +10664,14 @@
                         this.inspectionOrderTotalTickets;               // 监察密令搜索令奖励
                 },
 
+                // 装束收集异方晶：五个滑块当前挡位对应奖励之和
+                costumeCollectionCrystal() {
+                    return this.costumeCollectionItems.reduce((sum, item) => {
+                        const index = this.costumeCollection[item.key];
+                        return sum + (item.crystals[index] || 0);
+                    }, 0);
+                },
+
                 // 分模块计算 - 潜在资源异方晶
                 otherSystemsCrystal() {
                     return this.trainingRewards.crystal +          // 潮间勘探异方晶，搜索令单独统计
@@ -10500,6 +10691,7 @@
                         this.memoryReviewCrystal +                 // 记忆复现奖励
                         this.dreamPersonalityTotalCrystal +        // 梦境&人格色谱奖励
                         this.zeroMirrorCrystal +                   // 零镜系统（世界观）奖励
+                        this.costumeCollectionCrystal +            // 装束收集奖励
                         this.dispatchReputationTotalCrystal +      // 派遣声望奖励
                         this.ashTideRewards.crystal;               // 灰烬之潮-重塑奖励
                 },
@@ -10578,15 +10770,24 @@
                         (this.mercyAfterglow.dispatchCompleted ? 0 : 300)
                     );
                     const redShore = this.isActivityExpired('redShore') ? 0 : this.redShoreCrystal;
-                    return mercy + guildWar + redShore;
+                    // 三体联动：活动奖励800 + 三体假说250 + 疑凶追影70（关闭计入，打开不计入；活动过期归零）
+                    const threeBody = this.isActivityExpired('threeBodyLinkage') ? 0 : (
+                        (this.threeBodyLinkage.rewardCompleted ? 0 : 800) +
+                        (this.threeBodyLinkage.hypothesisCompleted ? 0 : 250) +
+                        (this.threeBodyLinkage.suspectChaseCompleted ? 0 : 70)
+                    );
+                    return mercy + guildWar + redShore + threeBody;
                 },
 
-                // 分模块计算 - 活动搜索令（恩慈余光：开关关闭计入，打开不计入；活动过期归零）
+                // 分模块计算 - 活动搜索令（各活动独立判断过期：开关关闭计入，打开不计入）
                 activityRewardsTickets() {
-                    if (this.isActivityExpired('mercyAfterglow')) return 0;
-                    return (this.mercyAfterglow.s1Completed ? 0 : 1) +
+                    const mercy = this.isActivityExpired('mercyAfterglow') ? 0 : (
+                        (this.mercyAfterglow.s1Completed ? 0 : 1) +
                         (this.mercyAfterglow.s2Completed ? 0 : 1) +
-                        (this.mercyAfterglow.shopRedeemed ? 0 : 3);
+                        (this.mercyAfterglow.shopRedeemed ? 0 : 3)
+                    );
+                    const threeBody = this.isActivityExpired('threeBodyLinkage') ? 0 : (this.threeBodyLinkage.shopRedeemed ? 0 : 3);
+                    return mercy + threeBody;
                 },
 
                 // 分模块计算 - 氪金资源异方晶统计
@@ -11738,7 +11939,7 @@
                 //      所选时间的“开始日”与更新时间重合时仍显示（仅计算到卡池结束当天时排除结尾日）。
                 visibleCompensations() {
                     const records = [
-                        { date: '2026-12-09', type: '停服更新', crystal: 300 },
+                        { date: '2026-12-09', type: '停服更新', crystal: 200 },
                         { date: '2026-12-23', type: '停服维护', crystal: 200 },
                         { date: '2027-01-06', type: '停服更新', crystal: 200 },
                         { date: '2027-01-20', type: '停服维护', crystal: 200 },
@@ -11920,6 +12121,13 @@
                     },
                     deep: true
                 },
+                // 深度监听装束收集挡位变化并保存数据
+                costumeCollection: {
+                    handler(newValue) {
+                        this.saveToLocalStorage();
+                    },
+                    deep: true
+                },
                 // 监听记忆复现弥合阈值滑块变化并保存数据
                 memoryReviewThreshold() {
                     this.saveToLocalStorage();
@@ -12062,6 +12270,13 @@
                 },
                 // 深度监听红岸寻声活动开关状态变化并保存数据
                 redShoreEcho: {
+                    handler(newValue) {
+                        this.saveToLocalStorage();
+                    },
+                    deep: true
+                },
+                // 深度监听三体联动活动开关状态变化并保存数据
+                threeBodyLinkage: {
                     handler(newValue) {
                         this.saveToLocalStorage();
                     },
@@ -12226,6 +12441,7 @@
                         careerLevelReward: this.careerLevelReward,
                         careerMilestoneLevel: this.careerMilestoneLevel,
                         zeroMirror: this.zeroMirror, // 零镜系统世界观完成状态
+                        costumeCollection: this.costumeCollection, // 装束收集各滑块挡位
                         memoryReviewThreshold: this.memoryReviewThreshold, // 记忆复现弥合阈值
                         oldCaseArchiveCount: this.oldCaseArchiveCount, // 旧案归档处未兑换搜索令数量                                                
                         darkShadowEx: this.darkShadowEx, // 狄斯暗影EX关卡完成状态
@@ -12252,6 +12468,7 @@
                         activitySecretOperationCompleted: this.activitySecretOperationCompleted, // 活动绝密行动完成状态
                         mercyAfterglow: this.mercyAfterglow, // 恩慈余光活动开关状态
                         redShoreEcho: this.redShoreEcho, // 红岸寻声活动开关状态
+                        threeBodyLinkage: this.threeBodyLinkage, // 三体联动活动开关状态
 
                         monthlyCardCount: this.monthlyCardCount, // 额外购买月卡数量
                         monthlyCardActive: this.monthlyCardActive, // 月卡激活状态
