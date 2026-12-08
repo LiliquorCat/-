@@ -104,6 +104,9 @@
     <script src="vue.global.prod.js"></script>
     
     <script>
+    // 应用版本号（与热更新 version.json 的 versionCode 对应）
+    const APP_VERSION = 'v8';
+
     // 导出图片专用的内嵌图标（缩略图 base64，用于手绘导出图）
     const EXPORT_ICON_DATA = {
   '异方晶.png': 'data:image/png;base64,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',
@@ -423,6 +426,19 @@
             flex: 1;
             overflow-y: auto;
             padding: 10px 8px 16px;
+        }
+
+        .side-menu-footer {
+            flex: none;
+            padding: 12px 16px;
+            border-top: 1px solid #333333;
+            font-size: 12px;
+            color: #9e9e9e;
+            text-align: center;
+        }
+        .light-mode .side-menu-footer {
+            border-top-color: #d5dbdb;
+            color: #7f8c8d;
         }
 
         /* 分组列表 */
@@ -958,12 +974,28 @@
         .character-development-value {
             font-weight: bold;
             color: #FF4500; /* 橙红色 */
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 2px;
+            gap: 4px;
             margin-left: 8px;
             white-space: nowrap;
             text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+            /* 图标与数字垂直居中对齐 */
+            line-height: 1;
+        }
+        /* 角色养成内的资源图标：不收缩、按中线对齐 */
+        .character-development-value .resource-icon {
+            flex: 0 0 auto;
+            display: block;
+            margin: 0;
+            vertical-align: middle;
+            width: 20px;
+            height: 20px;
+        }
+        .character-development-value > span {
+            display: inline-flex;
+            align-items: center;
+            line-height: 1;
         }
 
         .character-development-controls input {
@@ -1482,6 +1514,34 @@
         /* 开关选中状态 - 滑块位置（46 - 22 - 3 - 3 = 18） */
         input:checked + .slider:before {
             transform: translateX(18px);
+        }
+
+        /* 移动端：缩小所有开关按钮，保持轨道/圆点/位移比例协调 */
+        @media (max-width: 768px) {
+            .switch {
+                width: 36px;
+                height: 20px;
+            }
+            .slider {
+                border-radius: 10px;
+            }
+            .slider:before {
+                height: 16px;
+                width: 16px;
+                left: 2px;
+                bottom: 2px;
+            }
+            /* 36 - 16 - 2 - 2 = 16 */
+            input:checked + .slider:before {
+                transform: translateX(16px);
+            }
+            .switch-group {
+                gap: 6px;
+            }
+            .switch-label {
+                margin-left: 2px;
+                font-size: 11px;
+            }
         }
 
         /* 开关标签文字 */
@@ -2728,26 +2788,40 @@
             margin: 0;
         }
 
-        /* === 关闭按钮样式 === */
+        /* === 关闭按钮样式（简洁 SVG 图标） === */
         .modal-close {
-            background: none;
-            border: none;
-            color: #FF6B6B;
-            font-size: 24px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #9e9e9e;
             cursor: pointer;
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 4px;
-            transition: all 0.3s ease;
+            border-radius: 50%;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
-
-        /* === 关闭按钮悬停效果 === */
+        .modal-close .close-icon {
+            width: 16px;
+            height: 16px;
+        }
+        /* 夜晚模式：无边框，悬停淡红底 */
         .modal-close:hover {
-            background: #3a3a3a;
-            color: #FF4500;
+            background: rgba(255, 107, 107, 0.15);
+            border-color: rgba(255, 107, 107, 0.45);
+            color: #FF6B6B;
+        }
+        /* 白天模式：描边圆底，悬停实心红底 */
+        .light-mode .modal-close {
+            border-color: rgba(236, 240, 241, 0.35);
+            color: #bdc3c7;
+        }
+        .light-mode .modal-close:hover {
+            background: #FF6B6B;
+            border-color: #FF6B6B;
+            color: #ffffff;
         }
 
         /* 弹窗主体内容区域 */
@@ -2788,6 +2862,43 @@
             font-weight: bold;
             margin-bottom: 10px;
             text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 弹窗简洁 SVG 图标 */
+        .modal-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        /* 功能/反馈列表：图标 + 标题 + 说明 */
+        .modal-feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .modal-feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .modal-feature-list li > .modal-icon {
+            margin-top: 2px;
+            color: #FF6B6B;
+        }
+        .modal-feature-list li > div {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .modal-feature-list li strong {
+            color: #FF8C8C;
+        }
+        .modal-feature-list li span {
+            color: #AAAAAA;
+            font-size: 13px;
         }
 
         /* === 列表样式 === */
@@ -3747,6 +3858,18 @@
         /* 弹窗区域标题颜色 */
         .light-mode .modal-section-title {
             color: #2c3e50 !important;
+        }
+        .light-mode .modal-section-title .modal-icon {
+            color: #2c3e50 !important;
+        }
+        .light-mode .modal-feature-list li > .modal-icon {
+            color: #2980b9 !important;
+        }
+        .light-mode .modal-feature-list li strong {
+            color: #2980b9 !important;
+        }
+        .light-mode .modal-feature-list li span {
+            color: #566573 !important;
         }
 
         /* 高亮文字颜色 */
@@ -5725,7 +5848,10 @@
             .modal-close {
                 width: 28px;
                 height: 28px;
-                font-size: 20px;
+            }
+            .modal-close .close-icon {
+                width: 15px;
+                height: 15px;
             }
         }
 
@@ -5907,7 +6033,7 @@
                             @click="showWebpageInfo">说明</button>
                     <button class="menu-btn" 
                             :class="{ active: showModal && currentModal === 'feedback' }" 
-                            @click="showFeedback">反馈</button>
+                            @click="showFeedback">关于版本</button>
                     <button class="menu-btn theme-toggle" @click="toggleTheme" :title="isDarkMode ? '切换到白天模式' : '切换到夜晚模式'">
                         {{ isDarkMode ? '🌙' : '☀️' }}
                     </button>
@@ -5968,11 +6094,12 @@
                                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>
                                     </svg>
-                                    <span>反馈与更新</span>
+                                    <span>关于版本</span>
                                 </button>
                             </div>
                         </div>
                     </div>
+                    <div class="side-menu-footer">当前版本 {{ APP_VERSION }}</div>
                 </div>
             </div>
             
@@ -5982,110 +6109,85 @@
                 <div v-if="showModal" class="modal-overlay" @click.self="closeModal">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h3 class="modal-title">{{ currentModal === 'info' ? '📖 网页说明' : '💬 反馈与更新' }}</h3>
-                            <button class="modal-close" @click="closeModal">×</button>
+                            <h3 class="modal-title">{{ currentModal === 'info' ? '网页说明' : '关于版本' }}</h3>
+                            <button class="modal-close" @click="closeModal" aria-label="关闭">
+                                <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M6 6l12 12"/><path d="M18 6L6 18"/>
+                                </svg>
+                            </button>
                         </div>
                         
                         <div class="modal-body">
                             <!-- 说明弹窗内容 -->
                             <div v-if="currentModal === 'info'">
                                 <div class="modal-section">
-                                    <div class="modal-section-title">📱 工具简介</div>
+                                    <div class="modal-section-title">
+                                        <svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 13h8"/><path d="M8 17h5"/>
+                                        </svg>
+                                        工具简介
+                                    </div>
                                     <p>这是一个<strong class="modal-highlight">无期迷途抽卡资源计算器</strong>，可以帮助你科学规划抽卡资源，避免资源浪费</p>
                                 </div>
-                                
-                                <div class="modal-section">
-                                    <div class="modal-section-title">🚀 使用指南</div>
-                                    <ol class="modal-list">
-                                        <li>在<strong class="modal-highlight">「当前资源」</strong>模块输入你现有的抽卡资源</li>
-                                        <li>根据实际情况在<strong class="modal-highlight">各个模块</strong>中设置相关参数</li>
-                                        <li>查看<strong class="modal-highlight">顶部总计</strong>了解可获得的总抽数</li>
-                                        <li>通过<strong class="modal-highlight">饼状图分析</strong>了解各模块资源占比</li>
-                                        <li>合理规划你的抽卡策略！</li>
-                                    </ol>
-                                </div>
 
                                 <div class="modal-section">
-                                    <div class="modal-section-title">⚡ 主要功能</div>
-                                    <ul class="modal-list">
-                                        <li>💎 <strong>当前资源管理</strong> - 记录异方晶、璀璨晶源、搜索令等</li>
-                                        <li>📈 <strong>日常积累计算</strong> - 自动计算日常、周常、月常奖励</li>
-                                        <li>🎯 <strong>活动资源估算</strong> - 估算活动可获得抽卡资源</li>
-                                        <li>🔮 <strong>潜在资源统计</strong> - 统计主线关卡等潜在资源</li>
-                                        <li>💰 <strong>氪金资源规划</strong> - 规划月卡、礼包等付费内容</li>
+                                    <div class="modal-section-title">
+                                        <svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>
+                                        </svg>
+                                        主要功能
+                                    </div>
+                                    <ul class="modal-list modal-feature-list">
+                                        <li><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l3 5-9 13L3 8l3-5z"/><path d="M3 8h18"/><path d="M9 3l-2 5 5 13 5-13-2-5"/></svg><div><strong>当前资源</strong><span>记录现有库存，支持皮肤预留红晶</span></div></li>
+                                        <li><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/><path d="M16 7h4v4"/></svg><div><strong>日常积累</strong><span>活跃奖励等日常周常资源</span></div></li>
+                                        <li><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="7"/><path d="M12 17v4"/><path d="M9 21h6"/><path d="M9.5 10a2.5 2.5 0 0 1 5 0"/></svg><div><strong>潜在资源</strong><span>主线关卡、行动纪要等</span></div></li>
+                                        <li><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><div><strong>活动资源</strong><span>当前活动与往期活动的可获得抽卡资源估算</span></div></li>
+                                        <li><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 6V4h10v2"/></svg><div><strong>氪金资源</strong><span>各种付费抽卡资源计算</span></div></li>
+                                        <li><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h9"/><path d="M9 13h9"/><path d="M9 17h6"/><path d="M3 6v14"/></svg><div><strong>其他资源</strong><span>前瞻兑换码、版本更新补偿等</span></div></li>
+                                        <li><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg><div><strong>礼包性价比</strong><span>礼包的抽卡性价比、综合性价比对比</span></div></li>
+                                        <li><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><div><strong>导出图片</strong><span>将结果导出为图片，直接保存到相册</span></div></li>
                                     </ul>
                                 </div>
 
                                 <div class="modal-section">
-                                    <div class="modal-section-title">⚠️ 注意事项</div>
+                                    <div class="modal-section-title">
+                                        <svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+                                        注意事项
+                                    </div>
                                     <ul class="modal-list">
                                         <li>部分活动资源为<strong class="modal-highlight">估算值</strong>，实际以游戏内为准</li>
-                                        <li>数据会<strong class="modal-highlight">自动保存</strong>在本地浏览器中</li>
-                                    </ul>
-                                </div>                        
-                                
-                            </div>
-
-                            <!-- 反馈弹窗内容 -->
-                            <div v-else-if="currentModal === 'feedback'">
-                                <div class="modal-section">
-                                    <div class="modal-section-title">🐛 问题反馈</div>
-                                    <p>如果局长在使用过程中遇到<strong class="modal-highlight">任何问题或发现BUG</strong>非常欢迎局长通过以下渠道反馈：</p>
-                                    <ul class="modal-list">
-                                        <li>🖥️ 通过B站后台私信@是醉染哦</li>
-                                        <li>👥 加入Q群联系：1049297956</li>
-                                        <li>📧 邮件反馈2309141313@qq.com</li>
+                                        <li>数据会<strong class="modal-highlight">自动保存</strong>在本地中</li>
                                     </ul>
                                 </div>
-                                
+
+                            </div>
+
+                            <!-- 关于版本弹窗内容 -->
+                            <div v-else-if="currentModal === 'feedback'">
                                 <div class="modal-section">
-                                    <div class="modal-section-title">⚡ 更新日志</div>
-                                    <ul class="modal-list">
-                                        <li><strong class="modal-highlight">25.11.02</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;攒抽模拟器<strong class="modal-highlight">正式上线</strong>
-                                        </li>
-                                        <li><strong class="modal-highlight">25.11.03</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;新增<strong class="modal-highlight">一键收取、多项合金兑换、记忆复现、梦境&人格色谱、零境系统、灰烬之潮-重塑、派遣区域声望、说明&反馈、日夜模式切换</strong>功能
-                                        </li>   
-                                        <li><strong class="modal-highlight">25.11.04</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;新增<strong class="modal-highlight">监察密令每期等级选择</strong>功能
-                                        </li>  
-                                        <li><strong class="modal-highlight">25.11.05</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;新增<strong class="modal-highlight">晶源特供</strong>模块
-                                        </li>  
-                                        <li><strong class="modal-highlight">25.11.06</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;新增<strong class="modal-highlight">常驻&限时礼包</strong>模块
-                                        </li>
-                                        <li><strong class="modal-highlight">25.11.07</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;新增<strong class="modal-highlight">旧案归档处</strong>模块<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;修正<strong class="modal-highlight">大量计算BUG</strong>
-                                        </li>       
-                                        <li><strong class="modal-highlight">25.11.11</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;优化<strong class="modal-highlight">用户体验</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;修正<strong class="modal-highlight">少量计算BUG</strong>
-                                        </li>  
-                                        <li><strong class="modal-highlight">25.11.17</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;新增<strong class="modal-highlight">公会战、绝密行动</strong>奖励计算<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;修正<strong class="modal-highlight">少量计算BUG</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;优化<strong class="modal-highlight">皮肤预留红晶计算</strong>
-                                        </li>
-                                        <li><strong class="modal-highlight">25.11.22</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;新增<strong class="modal-highlight">礼包性价比</strong>页面<br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;现在可以使用左侧菜单栏在「攒抽计算器」与「礼包性价比」页面来回切换<br>                                          
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;修正<strong class="modal-highlight">大量计算BUG</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;优化<strong class="modal-highlight">移动端显示</strong><br>                                            
-                                        </li> 
-                                        <li><strong class="modal-highlight">25.11.22</strong><br>
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;优化页面图片<strong class="modal-highlight">加载速度</strong><br>                                        
-                                        </li>                                                                                                                                                                                                                                                                                                        
+                                    <div class="modal-section-title">
+                                        <svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
+                                        问题反馈
+                                    </div>
+                                    <p>如果局长在使用过程中遇到<strong class="modal-highlight">任何问题或发现BUG</strong>非常欢迎局长通过以下渠道反馈：</p>
+                                    <ul class="modal-list modal-feature-list">
+                                        <li><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15 15a5 5 0 0 1 6 5"/></svg><div><strong>QQ交流群</strong><span>1049297956</span></div></li>
                                     </ul>
+                                </div>
+
+                                <div class="modal-section">
+                                    <div class="modal-section-title">
+                                        <svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                        当前版本
+                                    </div>
+                                    <p>当前版本 <strong class="modal-highlight">{{ APP_VERSION }}</strong>，如需更新请重新下载最新版。</p>
                                 </div>
                             </div>
                         </div>
                         
                         <div class="modal-footer">
                             <div class="modal-contact">
-                                {{ currentModal === 'info' ? '祝局长十连三金！ 🎉' : '感谢局长的使用与支持！ ❤️' }}
+                                {{ currentModal === 'info' ? '祝局长十连三金！' : '感谢局长的使用与支持！' }}
                             </div>
                         </div>
                     </div>
@@ -6511,10 +6613,10 @@
                                         <div class="sub-section">
                                             <h3 class="sub-title">商店兑换</h3>
 
-                                            <!-- 追踪认证-常规 -->
+                                            <!-- 紫票兑换（原追踪认证-常规） -->
                                             <div class="accumulation-item shop-exchange-item">
                                                 <div class="item-info">
-                                                    <span class="item-title">追踪认证-常规（{{ trackingExchanged ? (remainingMonths - 1) : remainingMonths }}月）</span>
+                                                    <span class="item-title">紫票兑换（{{ trackingExchanged ? (remainingMonths - 1) : remainingMonths }}月）</span>
                                                     <span class="item-value"> <img :src="ticketIcon" class="resource-icon" alt="搜索令"> {{ totalTrackingExchange }}</span>
                                                 </div>
                                                 <div class="switch-group small">
@@ -6526,10 +6628,10 @@
                                                 </div>
                                             </div>
 
-                                            <!-- 追踪认证-机密 -->
+                                            <!-- 黄票兑换（原追踪认证-机密） -->
                                             <div class="accumulation-item shop-exchange-item">
                                                 <div class="item-info">
-                                                    <span class="item-title">追踪认证-机密</span>
+                                                    <span class="item-title">黄票兑换</span>
                                                     <span class="item-value"> <img :src="ticketIcon" class="resource-icon" alt="搜索令"> {{ totalTrackingCertificationTickets }}</span>
                                                 </div>
                                                 <div class="certification-controls">
@@ -7108,9 +7210,9 @@
                                             <!-- 3阶 -->
                                             <div class="character-development-input">
                                                 <span class="character-development-label">
-                                                    未3阶角色数量：
+                                                    未3阶角色数量
                                                     <span class="character-development-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ characterDevelopment.tier3 * 180 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> <span>{{ characterDevelopment.tier3 * 180 }}</span>
                                                     </span>
                                                 </span>
                                                 <div class="character-development-controls">
@@ -7120,9 +7222,9 @@
                                             <!-- 混响·狂 -->
                                             <div class="character-development-input">
                                                 <span class="character-development-label">
-                                                    未满混响狂级角色数量：
+                                                    未满混响（狂）
                                                     <span class="character-development-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ characterDevelopment.maxReverbS * 210 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> <span>{{ characterDevelopment.maxReverbS * 210 }}</span>
                                                     </span>
                                                 </span>
                                                 <div class="character-development-controls">
@@ -7132,9 +7234,9 @@
                                             <!-- 混响·危 -->
                                             <div class="character-development-input">
                                                 <span class="character-development-label">
-                                                    未满混响危级角色数量：
+                                                    未满混响（危）
                                                     <span class="character-development-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ characterDevelopment.maxReverbA * 60 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> <span>{{ characterDevelopment.maxReverbA * 60 }}</span>
                                                     </span>
                                                 </span>
                                                 <div class="character-development-controls">
@@ -7144,9 +7246,9 @@
                                             <!-- 混响·普 -->
                                             <div class="character-development-input">
                                                 <span class="character-development-label">
-                                                    未满混响普级角色数量：
+                                                    未满混响（普）
                                                     <span class="character-development-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ characterDevelopment.maxReverbB * 20 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> <span>{{ characterDevelopment.maxReverbB * 20 }}</span>
                                                     </span>
                                                 </span>
                                                 <div class="character-development-controls">
@@ -7156,9 +7258,9 @@
                                             <!-- 审查·狂 -->
                                             <div class="character-development-input">
                                                 <span class="character-development-label">
-                                                    未审查狂级角色数量：
+                                                    未审查（狂）
                                                     <span class="character-development-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ characterDevelopment.reviewS * 200 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> <span>{{ characterDevelopment.reviewS * 200 }}</span>
                                                     </span>
                                                 </span>
                                                 <div class="character-development-controls">
@@ -7168,9 +7270,9 @@
                                             <!-- 审查·危 -->
                                             <div class="character-development-input">
                                                 <span class="character-development-label">
-                                                    未审查危级角色数量：
+                                                    未审查（危）
                                                     <span class="character-development-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ characterDevelopment.reviewA * 150 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> <span>{{ characterDevelopment.reviewA * 150 }}</span>
                                                     </span>
                                                 </span>
                                                 <div class="character-development-controls">
@@ -7670,17 +7772,24 @@
                                                 </span>
                                                 高级监察密令（大月卡）
                                             </h3>
-                                            <!-- 高级监察密令期数 -->
+                                            <!-- 高级监察密令期数：按钮 + 已购买开关（与诡珑珍宝馆一致） -->
                                             <div class="inspection-order-buttons">
-                                                <div v-for="period in inspectionPeriods" :key="period.id" class="inspection-period-btn-wrapper">
+                                                <div v-for="period in inspectionPeriods" :key="period.id" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10px 0;">
                                                     <button 
+                                                        type="button"
                                                         class="inspection-period-btn" 
                                                         :class="{ active: rechargeInspectionActive[period.id] === true }"
-                                                        @click="toggleRechargeInspectionPeriod(period.id)">
+                                                        :aria-pressed="rechargeInspectionActive[period.id] === true"
+                                                        @click="toggleRechargeInspectionPeriod(period.id)"
+                                                        style="flex: 1 1 180px; min-width: 0;">
                                                         {{ period.startDate }}到{{ period.endDate }} 
                                                         <img :src="crystalIcon" class="resource-icon" alt="异方晶">{{ rechargeInspectionActive[period.id] === true ? calculateRechargePeriodCrystal(inspectionLevels[period.id] || 0) : 0 }}
                                                         <img :src="ticketIcon" class="resource-icon" alt="搜索令">{{ rechargeInspectionActive[period.id] === true ? calculateRechargePeriodTickets(inspectionLevels[period.id] || 0) : 0 }}
                                                     </button>
+                                                    <div class="switch-group" style="margin: 0;">
+                                                        <label class="switch"><input type="checkbox" v-model="rechargeInspectionPurchased[period.id]" :disabled="rechargeInspectionActive[period.id] !== true" :aria-label="period.startDate + '到' + period.endDate + '已购买'"><span class="slider"></span></label>
+                                                        <span class="switch-label">已购买</span>
+                                                    </div>
                                                 </div>
                                             </div>                                
                                             <!-- 高级监察密令滑块容器：等级只读，继承日常积累监察密令 -->
@@ -7712,32 +7821,24 @@
 
                                         <!-- 狄斯盈满钵 -->
                                         <div class="sub-section">
-                                            <h3 class="sub-title" style="display: flex; justify-content: space-between; align-items: center;">
-                                                <div style="display: flex; align-items: center; gap: 10px;">
-                                                    <span class="price-tag" style="background: #8B0000; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; white-space: nowrap;">
-                                                        1.64
-                                                    </span>
-                                                    <span>狄斯盈满钵</span>
-                                                </div>
+                                            <h3 class="sub-title">狄斯盈满钵</h3>
+                                            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10px 0 15px;">
+                                                <button 
+                                                    type="button"
+                                                    class="training-btn" 
+                                                    :class="{ active: disiActive }"
+                                                    :aria-pressed="disiActive"
+                                                    @click="toggleDisi"
+                                                    style="flex: 1 1 180px; min-width: 0;">
+                                                    <span class="price-tag" style="background: #8B0000; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px;">1.64</span>
+                                                    <img :src="premiumCrystalIcon" class="resource-icon" alt="璀璨晶源"> {{ disiPremiumCrystal }} 
+                                                    <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ disiRewardTotal }}
+                                                </button>
                                                 <div class="switch-group" style="margin: 0;">
-                                                    <span class="switch-label" :class="{ active: !disiPrePurchased, inactive: disiPrePurchased }">未预先购买</span>
-                                                    <label class="switch">
-                                                        <input type="checkbox" v-model="disiPrePurchased" :disabled="!disiActive">
-                                                        <span class="slider"></span>
-                                                    </label>
-                                                    <span class="switch-label" :class="{ active: disiPrePurchased, inactive: !disiPrePurchased }">已预先购买</span>
+                                                    <label class="switch"><input type="checkbox" v-model="disiPrePurchased" :disabled="!disiActive" aria-label="已购买"><span class="slider"></span></label>
+                                                    <span class="switch-label">已购买</span>
                                                 </div>
-                                            </h3>
-                                            
-                                            <button 
-                                                class="training-btn" 
-                                                :class="{ active: disiActive }"
-                                                @click="toggleDisi"
-                                                style="width: calc(100% - 30px); margin: 0 auto 15px; display: block;">
-                                                狄斯盈满钵
-                                                <img :src="premiumCrystalIcon" class="resource-icon" alt="璀璨晶源"> {{ disiPremiumCrystal }} 
-                                                <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ disiRewardTotal }}
-                                            </button>
+                                            </div>
                                             
                                             <div class="slider-container">
                                                 <div class="slider-labels">
@@ -7786,9 +7887,8 @@
                                                     {{ item.name }} <img :src="ticketIcon" class="resource-icon" alt="搜索令"> {{ treasureStates[item.id].active ? item.tickets : 0 }}
                                                 </button>
                                                 <div class="switch-group" style="margin: 0;">
-                                                    <span class="switch-label">未预先购买</span>
-                                                    <label class="switch"><input type="checkbox" v-model="treasureStates[item.id].prePurchased" :disabled="!treasureStates[item.id].active" :aria-label="item.name + '已预先购买'"><span class="slider"></span></label>
-                                                    <span class="switch-label">已预先购买</span>
+                                                    <label class="switch"><input type="checkbox" v-model="treasureStates[item.id].prePurchased" :disabled="!treasureStates[item.id].active" :aria-label="item.name + '已购买'"><span class="slider"></span></label>
+                                                    <span class="switch-label">已购买</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -8706,6 +8806,9 @@
                 }
 
                 return {
+                    // 应用版本号
+                    APP_VERSION: APP_VERSION,
+
                     // 主题模式-false为浅色模式ture为深色模式
                     isDarkMode: savedData.isDarkMode !== undefined ? savedData.isDarkMode : false,
 
@@ -9614,6 +9717,8 @@
                         return active;
                     })(),
                     __rechargeInspectionActiveMigrated: savedData?.__rechargeInspectionActiveMigrated === true,
+                    // 高级监察密令各期“已购买”状态：true=已购买不计入68元
+                    rechargeInspectionPurchased: { ...(savedData?.rechargeInspectionPurchased || {}) },
 
                     // 基石解析剩余奖励
                     foundationLevel: Math.min(10, Math.max(0, Number(savedData?.foundationLevel ?? 0) || 0)),
@@ -9676,20 +9781,20 @@
 
                     // 章节完整度：每领取一档，剩余潜在资源减少 100 异方晶
                     chapterCompletionLevel: Math.min(22, Math.max(0, savedData?.chapterCompletionLevel == null ? 0 : (Number(savedData.chapterCompletionLevel) || 0) + (savedData.chapterCompletionVersion === 2 ? 0 : 1))),
-                    chapterCompletionNames: ['当前还未领取章节完整度奖励', '序章', '混沌彼岸 A', '混沌彼岸 B', '无主地窟 A', '无主地窟 B', '奇兰广场 A', '奇兰广场 B', '嘉年华 A', '嘉年华 B', '锈烬箴铭 A', '锈烬箴铭 B', '蹈火焚城 A', '蹈火焚城 B', '弱者', '暗涌 A', '暗涌 B', '碎金盛宴 A', '碎金盛宴 B', '歧行至破晓 A', '歧行至破晓 B', '苍蓝穹顶 A', '苍蓝穹顶 B'],
+                    chapterCompletionNames: ['当前还未领取', '序章', '混沌彼岸 A', '混沌彼岸 B', '无主地窟 A', '无主地窟 B', '奇兰广场 A', '奇兰广场 B', '嘉年华 A', '嘉年华 B', '锈烬箴铭 A', '锈烬箴铭 B', '蹈火焚城 A', '蹈火焚城 B', '弱者', '暗涌 A', '暗涌 B', '碎金盛宴 A', '碎金盛宴 B', '歧行至破晓 A', '歧行至破晓 B', '苍蓝穹顶 A', '苍蓝穹顶 B'],
 
                     // 行动纪要：从未领取到 S2，共 28 档
                     actionSummaryLevel: Math.min(27, Math.max(0, Number(savedData?.actionSummaryLevel ?? 0) || 0)),
-                    actionSummaryList: ['当前还未领取行动纪要奖励', '混沌彼岸 A', '混沌彼岸 B', '无主地窟 A', '无主地窟 B', '奇兰广场 A', '奇兰广场 B', '嘉年华 A', '嘉年华 B', '流民寨 A', '流民寨 B', '沉浊暗阱 A', '沉浊暗阱 B', '高塔黑环', '暗涌 A', '暗涌 B', '碎金盛宴 A', '碎金盛宴 B', '残锋 A', '残锋 B', '歧行至破晓 A', '歧行至破晓 B', '苍蓝穹顶 A', '苍蓝穹顶 B', '绝响 A', '绝响 B', '恩慈余光 A', '恩慈余光 B'],
+                    actionSummaryList: ['当前还未领取', '混沌彼岸 A', '混沌彼岸 B', '无主地窟 A', '无主地窟 B', '奇兰广场 A', '奇兰广场 B', '嘉年华 A', '嘉年华 B', '流民寨 A', '流民寨 B', '沉浊暗阱 A', '沉浊暗阱 B', '高塔黑环', '暗涌 A', '暗涌 B', '碎金盛宴 A', '碎金盛宴 B', '残锋 A', '残锋 B', '歧行至破晓 A', '歧行至破晓 B', '苍蓝穹顶 A', '苍蓝穹顶 B', '绝响 A', '绝响 B', '恩慈余光 A', '恩慈余光 B'],
 
                     careerLevelReward: !!savedData?.careerLevelReward,
                     careerMilestoneLevel: Math.min(4, Math.max(0, Number(savedData?.careerMilestoneLevel ?? 0) || 0)),
                     careerMilestones: [
                         { name: '未达到阶段奖励3', crystal: 360, tickets: 1, status: '未达到阶段奖励3' },
-                        { name: '阶段嘉奖3 （3项任职履历达到LV.2）', crystal: 240, tickets: 1, status: '阶段嘉奖3已领取' },
-                        { name: '阶段嘉奖4 （3项任职履历达到LV.3）', crystal: 120, tickets: 1, status: '阶段嘉奖4已领取' },
-                        { name: '阶段嘉奖6 （3项任职履历达到LV.5）', crystal: 0, tickets: 1, status: '阶段嘉奖6已领取' },
-                        { name: '阶段嘉奖8 （5项任职履历达到LV.4）', crystal: 0, tickets: 0, status: '任职履历奖励已全部领取' }
+                        { name: '阶段嘉奖3', crystal: 240, tickets: 1, status: '阶段嘉奖3已领取' },
+                        { name: '阶段嘉奖4', crystal: 120, tickets: 1, status: '阶段嘉奖4已领取' },
+                        { name: '阶段嘉奖6', crystal: 0, tickets: 1, status: '阶段嘉奖6已领取' },
+                        { name: '阶段嘉奖8', crystal: 0, tickets: 0, status: '任职履历奖励已全部领取' }
                     ],
 
                     // 零镜系统数据
@@ -10875,11 +10980,12 @@
 
                     return totalTickets;
                 },
-                // 高级监察密令费用计算：每个开启的期数计入68RMB
+                // 高级监察密令费用计算：开启且未购买的期数计入68RMB
                 advancedInspectionOrderCost() {
                     let totalCost = 0;
                     for (const period of this.inspectionPeriods) {
-                        if (this.rechargeInspectionActive[period.id] === true) {
+                        if (this.rechargeInspectionActive[period.id] === true &&
+                            this.rechargeInspectionPurchased[period.id] !== true) {
                             totalCost += 68;
                         }
                     }
@@ -11991,6 +12097,14 @@
                     },
                     deep: true
                 },
+                // 深度监听高级监察密令“已购买”状态并保存数据
+                rechargeInspectionPurchased: {
+                    handler() {
+                        this.$forceUpdate();
+                        this.saveToLocalStorage();
+                    },
+                    deep: true
+                },
                 // 监听狄斯盈满钵等级变化并保存数据
                 disiLevel() {
                     this.saveToLocalStorage();
@@ -12143,6 +12257,7 @@
                         monthlyCardActive: this.monthlyCardActive, // 月卡激活状态
                         rechargeInspectionLevels: this.rechargeInspectionLevels, // 高级监察密令各期数等级(兼容旧存档)
                         rechargeInspectionActive: this.rechargeInspectionActive, // 高级监察密令开关状态
+                        rechargeInspectionPurchased: this.rechargeInspectionPurchased, // 高级监察密令已购买状态
                         __rechargeInspectionActiveMigrated: this.__rechargeInspectionActiveMigrated, // 开关迁移标记
                         selectedRechargeInspectionPeriod: this.selectedRechargeInspectionPeriod, // 选择的高级监察密令期数
                         disiLevel: this.disiLevel, // 狄斯盈满钵当前等级
@@ -13199,9 +13314,13 @@
                 // 切换高级监察密令开关：开启计入资源与68元，关闭不计入
                 toggleRechargeInspectionPeriod(periodId) {
                     if (this.rechargeInspectionActive[periodId] === undefined) {
-                        this.$set(this.rechargeInspectionActive, periodId, false);
+                        this.rechargeInspectionActive[periodId] = false;
                     }
                     this.rechargeInspectionActive[periodId] = !this.rechargeInspectionActive[periodId];
+                    // 与其他模块一致：关闭该期时重置“已购买”状态为关闭
+                    if (!this.rechargeInspectionActive[periodId]) {
+                        this.rechargeInspectionPurchased[periodId] = false;
+                    }
                     this.selectedRechargeInspectionPeriod = periodId;
                     this.$forceUpdate();
                     this.saveToLocalStorage();
