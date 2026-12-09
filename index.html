@@ -105,7 +105,7 @@
     
     <script>
     // 应用版本号（与热更新 version.json 的 versionCode 对应）
-    const APP_VERSION = 'v8';
+    const APP_VERSION = 'v9';
 
     // 导出图片专用的内嵌图标（缩略图 base64，用于手绘导出图）
     const EXPORT_ICON_DATA = {
@@ -121,6 +121,38 @@
         .collapsible-subsection-title::after { content: '+'; flex: none; font-size: 20px; }
         .collapsible-subsection[open] > .collapsible-subsection-title::after { content: '−'; }
         .collapsible-subsection-title > .sub-title { flex: 1; min-width: 0; }
+
+        /* 折叠子模块标题：统一采用带浅灰圆角框的样式（往期活动/各模块子区块一致） */
+        .past-activity-detail { margin-bottom: 10px; }
+        .past-activity-summary,
+        .collapsible-subsection-title {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            list-style: none;
+            padding: 10px 12px;
+            background: #333333;
+            border: 1px solid #444444;
+            border-radius: 6px;
+            color: #FF6B6B;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+        }
+        .past-activity-summary::-webkit-details-marker,
+        .collapsible-subsection-title::-webkit-details-marker { display: none; }
+        .past-activity-summary::after,
+        .collapsible-subsection-title::after { content: '+'; flex: none; font-size: 18px; }
+        .past-activity-detail[open] > .past-activity-summary::after,
+        .collapsible-subsection[open] > .collapsible-subsection-title::after { content: '−'; }
+        .past-activity-detail[open] > .past-activity-summary,
+        .collapsible-subsection[open] > .collapsible-subsection-title { border-radius: 6px 6px 0 0; }
+        .light-mode .past-activity-summary,
+        .light-mode .collapsible-subsection-title { background: #eef2f5 !important; border-color: #d5dbdb !important; color: #2c3e50 !important; text-shadow: none !important; }
+
+        /* 往期礼包参考：复用统一的 .collapsible-subsection 折叠样式 */
 
         #app button { transition-property: background-color, border-color, color, box-shadow !important; }
         #app button.mobile-fit-text { min-width: 0; white-space: nowrap; text-overflow: clip; }
@@ -5968,15 +6000,31 @@
             flex: 0 0 auto;
         }
 
+        /* 折叠子模块的外层容器：去掉自身框，让内部标题框成为唯一可见框（与往期活动一致） */
+        .gacha-calculator .module-level-two,
+        .light-mode .gacha-calculator .module-level-two {
+            margin: 10px 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
         .gacha-calculator .module-level-two > .collapsible-subsection > .collapsible-subsection-title > .sub-title {
             display: block !important;
             margin: 0;
             min-width: 0;
             overflow-wrap: anywhere;
+            /* 与往期活动折叠条标题字体一致 */
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            text-shadow: none !important;
         }
 
         .gacha-calculator .module-level-two > .collapsible-subsection[open] > .collapsible-subsection-title {
-            margin-bottom: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px 6px 0 0 !important;
         }
 
         .gacha-calculator .module-title-controls {
@@ -6033,7 +6081,7 @@
                             @click="showWebpageInfo">说明</button>
                     <button class="menu-btn" 
                             :class="{ active: showModal && currentModal === 'feedback' }" 
-                            @click="showFeedback">关于版本</button>
+                            @click="showFeedback">关于</button>
                     <button class="menu-btn theme-toggle" @click="toggleTheme" :title="isDarkMode ? '切换到白天模式' : '切换到夜晚模式'">
                         {{ isDarkMode ? '🌙' : '☀️' }}
                     </button>
@@ -7816,21 +7864,424 @@
                                         <span class="collapse-icon">{{ sections.pastActivities ? '−' : '+' }}</span>
                                     </h2>
                                     <div v-if="sections.pastActivities" class="section-content">
+                                        <div style="font-size: 12px; color: #888; margin-bottom: 8px;">以下活动已结束，仅供查看，不计入资源</div>
+                                        <details class="past-activity-detail" v-if="isActivityExpired('mercyAfterglow')">
+                                          <summary class="past-activity-summary">恩慈余光（11-11 至 12-09）</summary>
                                         <div class="sub-section">
-                                            <h3 class="sub-title">往期活动</h3>
-                                            <!-- 结束日期早于今天的活动自动移入此处 -->
-                                            <template v-for="activity in activityList">
-                                                <div v-if="isActivityExpired(activity.id)" :key="'past-activity-' + activity.id" class="accumulation-item" style="opacity: 0.6;">
-                                                    <div class="item-info">
-                                                        <span class="item-title">{{ activity.name }}（{{ formatActivityDateRange(activity.dateRange) }}）</span>
-                                                        <span class="item-value"><span style="font-size: 12px; color: #666;">已结束</span></span>
-                                                    </div>
+                                            <h3 class="sub-title">恩慈余光（11-11 至 12-09）</h3>
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">S1关卡奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyAfterglow.s1Completed ? 0 : 860 }}
+                                                        <img :src="ticketIcon" class="resource-icon" alt="搜索令"> {{ mercyAfterglow.s1Completed ? 0 : 1 }}
+                                                    </span>
                                                 </div>
-                                            </template>
-                                            <div v-if="expiredActivityCount === 0" style="font-size: 12px; color: #666; padding: 4px 0 8px;">
-                                                暂无往期活动
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.s1Completed">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">S2关卡奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyAfterglow.s2Completed ? 0 : 930 }}
+                                                        <img :src="ticketIcon" class="resource-icon" alt="搜索令"> {{ mercyAfterglow.s2Completed ? 0 : 1 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.s2Completed">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">活动商店：</span>
+                                                    <span class="item-value">
+                                                        <img :src="ticketIcon" class="resource-icon" alt="搜索令"> {{ mercyAfterglow.shopRedeemed ? 0 : 3 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.shopRedeemed">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已兑换</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 拼图活动 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">拼图活动：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyAfterglow.puzzleCompleted ? 0 : 200 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.puzzleCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 疑凶追影 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">疑凶追影：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyAfterglow.suspectChaseCompleted ? 0 : 70 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.suspectChaseCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 登录奖励 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">登录奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="limitedCouponIcon" class="resource-icon" alt="限定券"> {{ mercyAfterglow.loginRewardCompleted ? 0 : 10 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.loginRewardCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 签到奖励：按日期里程碑计算，晚于今天才计入 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">签到奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="limitedCouponIcon" class="resource-icon" alt="限定券"> {{ mercySignInCoupons }}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 收录按钮：左侧收录1名 / 右侧收录全部（右侧仅在左侧打开时显示） -->
+                                            <div style="display: flex; gap: 8px; margin: 8px 0;">
+                                                <button class="training-btn" :class="{ active: mercyAfterglow.collectOne }"
+                                                    @click="mercyAfterglow.collectOne = !mercyAfterglow.collectOne"
+                                                    style="display:flex; flex:1; min-width:0; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 4px;">
+                                                    <span>收录1名</span>
+                                                    <span style="display:flex; align-items:center; gap:4px;">
+                                                        <img :src="limitedCouponIcon" class="resource-icon" alt="限定券"> {{ mercyAfterglow.collectOne ? 0 : 3 }}
+                                                    </span>
+                                                </button>
+                                                <button class="training-btn" :class="{ active: mercyAfterglow.collectAll }"
+                                                    @click="mercyAfterglow.collectAll = !mercyAfterglow.collectAll"
+                                                    style="display:flex; flex:1; min-width:0; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 4px;">
+                                                    <span>收录全部</span>
+                                                    <span style="display:flex; align-items:center; gap:4px;">
+                                                        <img :src="limitedCouponIcon" class="resource-icon" alt="限定券"> {{ mercyAfterglow.collectAll ? 0 : 3 }}
+                                                    </span>
+                                                </button>
+                                            </div>
+
+                                        </div>
+
+                                        <!-- 公会战 -->
+                                        </details>
+
+                                        <details class="past-activity-detail" v-if="isActivityExpired('guildWar')">
+                                          <summary class="past-activity-summary">公会战（11-25 至 12-09）</summary>
+                                        <div class="sub-section">
+                                            <h3 class="sub-title">公会战（11-25 至 12-09）</h3>
+
+                                            <!-- 每日挑战（x天）：与活跃奖励日常同一计算逻辑 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">每日挑战（{{ mercyRemainingDays }}天）</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyChallengeCrystal }}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 签到奖励：每天5异方晶，同一计算逻辑 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">签到奖励</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercySignInCrystal }}
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 灰烬之途 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">灰烬之途：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyAfterglow.ashJourneyCompleted ? 0 : 250 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.ashJourneyCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 使徒核心 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">使徒核心：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyAfterglow.apostleCoreCompleted ? 0 : 150 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.apostleCoreCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 个人积分奖励 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">个人积分奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyAfterglow.personalScoreCompleted ? 0 : 320 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.personalScoreCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 秘盟积分奖励 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">秘盟积分奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyAfterglow.allianceScoreCompleted ? 0 : 120 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.allianceScoreCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 派驻奖励 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">派驻奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ mercyAfterglow.dispatchCompleted ? 0 : 300 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="mercyAfterglow.dispatchCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                        <!-- 红岸寻声 -->
+                                        </details>
+
+                                        <details class="past-activity-detail" v-if="isActivityExpired('redShore')">
+                                          <summary class="past-activity-summary">红岸寻声（12-02 至 01-06）</summary>
+                                        <div class="sub-section">
+                                            <h3 class="sub-title">红岸寻声（12-02 至 01-06）</h3>
+
+                                            <!-- 使用邀请 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">使用邀请：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ redShoreEcho.inviteUsedCompleted ? 0 : 100 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="redShoreEcho.inviteUsedCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 邀请按钮：邀请1名 / 邀请2名 / 邀请3名，各60异方晶，关闭计入显示60，打开不计入显示0 -->
+                                            <div style="display: flex; gap: 8px; margin: 8px 0;">
+                                                <button v-for="n in 3" :key="'redshore-invite-'+n" class="training-btn" :class="{ active: redShoreEcho['invite'+n+'Completed'] }"
+                                                    @click="redShoreEcho['invite'+n+'Completed'] = !redShoreEcho['invite'+n+'Completed']"
+                                                    style="display:flex; flex:1; min-width:0; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:8px 4px;">
+                                                    <span>邀请{{ n }}名</span>
+                                                    <span style="display:flex; align-items:center; gap:4px;">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ redShoreEcho['invite'+n+'Completed'] ? 0 : 60 }}
+                                                    </span>
+                                                </button>
+                                            </div>
+
+                                            <!-- 积分奖励 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">积分奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ redShoreEcho.scoreCompleted ? 0 : 80 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="redShoreEcho.scoreCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
                                             </div>
                                         </div>
+
+                                        </details>
+
+                                        <details class="past-activity-detail" v-if="isActivityExpired('threeBodyLinkage')">
+                                          <summary class="past-activity-summary">三体联动（12-09 至 01-06）</summary>
+                                        <!-- 三体联动 -->
+                                        <div class="sub-section">
+                                            <h3 class="sub-title">三体联动（12-09 至 01-06）</h3>
+
+                                            <!-- 活动奖励 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">活动奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.rewardCompleted ? 0 : 800 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.rewardCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 活动商店 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">活动商店：</span>
+                                                    <span class="item-value">
+                                                        <img :src="ticketIcon" class="resource-icon" alt="搜索令"> {{ threeBodyLinkage.shopRedeemed ? 0 : 3 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.shopRedeemed">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已兑换</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 三体假说 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">三体假说：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.hypothesisCompleted ? 0 : 250 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.hypothesisCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 疑凶追影 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">疑凶追影：</span>
+                                                    <span class="item-value">
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.suspectChaseCompleted ? 0 : 70 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.suspectChaseCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 登录奖励 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">登录奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="limitedCouponIcon" class="resource-icon" alt="限定券"> {{ threeBodyLinkage.loginRewardCompleted ? 0 : 10 }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.loginRewardCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- 签到奖励：按日期里程碑计算，晚于今天才计入；开关打开不计入 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">签到奖励：</span>
+                                                    <span class="item-value">
+                                                        <img :src="limitedCouponIcon" class="resource-icon" alt="限定券"> {{ threeBodySignInCoupons }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="threeBodyLinkage.signInCompleted">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本期已完成</span>
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                        </details>
                                     </div>
                                 </div>
 
@@ -8626,34 +9077,153 @@
                                             </div>
                                         </div>
 
-                                        <!-- 往期礼包参考 -->
-                                        <div class="sub-section">
-                                            <h3 class="sub-title">往期礼包参考</h3>
-                                            <!-- 过期礼包自动从原模块移入此处；管理局特供礼包无过期日期，永不过期 -->
-                                            <div v-for="pkg in expiredPackages" :key="'expired-' + pkg.id" class="crystal-supply-btn-wrapper" style="margin-bottom: 10px; opacity: 0.6;">
-                                                <div style="display: flex; align-items: center; gap: 8px; max-width: 100%; box-sizing: border-box;">
-                                                    <div class="training-btn crystal-supply-btn" style="display: flex; gap: 15px; align-items: center; padding: 12px 8px; flex: 1; min-width: 0; cursor: default;">
-                                                        <div class="crystal-supply-left" style="display: flex; align-items: center; min-width: 50px;justify-content: flex-start;">
-                                                            <span class="price-tag" style="background: #8B0000; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; white-space: nowrap;">
-                                                                {{ pkg.tickets > 0 ? (pkg.price / pkg.tickets).toFixed(2) : '-' }}
-                                                            </span>
+                                        <!-- 往期礼包参考：恢复原样式，可选中高亮查看，但不计入资源与氪金 -->
+                                        <div class="sub-section module-level-two">
+                                            <details class="past-gift-detail collapsible-subsection">
+                                                <summary class="past-gift-summary collapsible-subsection-title"><span class="sub-title">往期礼包参考</span></summary>
+                                            <div style="font-size: 12px; color: #888; margin-bottom: 8px;">以下礼包已过期，仅供查看，不计入资源与氪金</div>
+
+                                            <!-- 复合跃升补给：恢复二选一按钮组（仅展示） -->
+                                            <template v-if="isPackageExpired(compoundSupplyPackage)">
+                                                <div class="crystal-supply-btn-wrapper" style="margin-bottom: 10px;">
+                                                    <div style="display: flex; align-items: center; gap: 8px; max-width: 100%; box-sizing: border-box;">
+                                                        <div style="flex: 1; min-width: 0; display: flex; gap: 8px;">
+                                                            <button type="button" class="training-btn"
+                                                                :class="{ active: compoundSupplyPackage.group1 === 'tickets' }"
+                                                                @click="selectCompoundGroup(0, 'tickets')"
+                                                                style="flex: 1; min-width: 0; padding: 8px 2px; font-size: 12px; line-height: 1.3;">
+                                                                <div style="font-size: 11px; opacity: 0.8;">组合1</div>
+                                                                <div style="display: flex; align-items: center; justify-content: center; white-space: nowrap;">
+                                                                    <img :src="ticketIcon" class="resource-icon small" alt="搜索令"><span>5</span>
+                                                                </div>
+                                                            </button>
+                                                            <button type="button" class="training-btn"
+                                                                :class="{ active: compoundSupplyPackage.group1 === 'crystal' }"
+                                                                @click="selectCompoundGroup(0, 'crystal')"
+                                                                style="flex: 1; min-width: 0; padding: 8px 2px; font-size: 12px; line-height: 1.3;">
+                                                                <div style="font-size: 11px; opacity: 0.8;">组合1</div>
+                                                                <div style="display: flex; align-items: center; justify-content: center; white-space: nowrap;">
+                                                                    <img :src="premiumCrystalIcon" class="resource-icon small" alt="璀璨晶源"><span>450</span>
+                                                                </div>
+                                                            </button>
+                                                            <button type="button" class="training-btn"
+                                                                :class="{ active: compoundSupplyPackage.group2 === 'tickets' }"
+                                                                @click="selectCompoundGroup(1, 'tickets')"
+                                                                style="flex: 1; min-width: 0; padding: 8px 2px; font-size: 12px; line-height: 1.3;">
+                                                                <div style="font-size: 11px; opacity: 0.8;">组合2</div>
+                                                                <div style="display: flex; align-items: center; justify-content: center; white-space: nowrap;">
+                                                                    <img :src="ticketIcon" class="resource-icon small" alt="搜索令"><span>5</span>
+                                                                </div>
+                                                            </button>
+                                                            <button type="button" class="training-btn"
+                                                                :class="{ active: compoundSupplyPackage.group2 === 'crystal' }"
+                                                                @click="selectCompoundGroup(1, 'crystal')"
+                                                                style="flex: 1; min-width: 0; padding: 8px 2px; font-size: 12px; line-height: 1.3;">
+                                                                <div style="font-size: 11px; opacity: 0.8;">组合2</div>
+                                                                <div style="display: flex; align-items: center; justify-content: center; white-space: nowrap;">
+                                                                    <img :src="premiumCrystalIcon" class="resource-icon small" alt="璀璨晶源"><span>450</span>
+                                                                </div>
+                                                            </button>
                                                         </div>
-                                                        <div class="crystal-supply-right" style="display: flex; align-items: center; min-width: 0; gap: 8px;flex: 1; justify-content: flex-start;">
-                                                            <span style="font-weight: bold; white-space: nowrap;">{{ pkg.name }}（已过期）</span>
-                                                            <img :src="ticketIcon" class="resource-icon" alt="搜索令">
-                                                            <span style="font-weight: bold; white-space: nowrap;">{{ pkg.tickets }}</span>
-                                                        </div>
-                                                    </div>
-                                                    <div style="display: flex; align-items: center; min-width: 60px; flex-shrink: 0; height: 100%;">
-                                                        <div style="text-align: center; font-size: 12px; color: #666; white-space: nowrap;">
-                                                            ￥{{ pkg.price }}
+                                                        <div style="display: flex; align-items: center; min-width: 60px; flex-shrink: 0; height: 100%;">
+                                                            <div style="text-align: center; font-size: 12px; color: #666; white-space: nowrap;">￥{{ compoundSupplyPackage.price }}</div>
                                                         </div>
                                                     </div>
                                                 </div>
+                                                <!-- 选中组合后显示资源详情按钮（与其他礼包样式一致） -->
+                                                <div v-if="compoundSupplyPackage.group1 || compoundSupplyPackage.group2" class="crystal-supply-btn-wrapper" style="margin-top: 8px; margin-bottom: 10px;">
+                                                    <div style="display: flex; align-items: center; gap: 8px; max-width: 100%; box-sizing: border-box;">
+                                                        <div class="training-btn crystal-supply-btn active" style="display: flex; gap: 15px; align-items: center; padding: 12px 8px; flex: 1; min-width: 0; cursor: default;">
+                                                            <div class="crystal-supply-left" style="display: flex; align-items: center; min-width: 50px; justify-content: flex-start;">
+                                                                <span class="price-tag" style="background: #8B0000; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; white-space: nowrap;">
+                                                                    {{ (compoundSupplyPackage.price / ((((compoundSupplyPackage.group1 === 'crystal' ? 450 : 0) + (compoundSupplyPackage.group2 === 'crystal' ? 450 : 0)) + ((compoundSupplyPackage.group1 === 'tickets' ? 5 : 0) + (compoundSupplyPackage.group2 === 'tickets' ? 5 : 0)) * 180) / 180)).toFixed(2) }}
+                                                                </span>
+                                                            </div>
+                                                            <div class="crystal-supply-right" style="display: flex; align-items: center; min-width: 0; gap: 8px; flex: 1; justify-content: flex-start;">
+                                                                <span style="font-weight: bold; white-space: nowrap;">复合跃升补给</span>
+                                                                <template v-if="((compoundSupplyPackage.group1 === 'tickets' ? 5 : 0) + (compoundSupplyPackage.group2 === 'tickets' ? 5 : 0)) > 0">
+                                                                    <img :src="ticketIcon" class="resource-icon" alt="搜索令">
+                                                                    <span style="font-weight: bold; white-space: nowrap;">{{ (compoundSupplyPackage.group1 === 'tickets' ? 5 : 0) + (compoundSupplyPackage.group2 === 'tickets' ? 5 : 0) }}</span>
+                                                                </template>
+                                                                <template v-if="((compoundSupplyPackage.group1 === 'crystal' ? 450 : 0) + (compoundSupplyPackage.group2 === 'crystal' ? 450 : 0)) > 0">
+                                                                    <img :src="premiumCrystalIcon" class="resource-icon" alt="璀璨晶源">
+                                                                    <span style="font-weight: bold; white-space: nowrap;">{{ (compoundSupplyPackage.group1 === 'crystal' ? 450 : 0) + (compoundSupplyPackage.group2 === 'crystal' ? 450 : 0) }}</span>
+                                                                </template>
+                                                            </div>
+                                                        </div>
+                                                        <div style="display: flex; align-items: center; min-width: 60px; flex-shrink: 0; height: 100%;">
+                                                            <div style="text-align: center; font-size: 12px; color: #666; white-space: nowrap;">￥{{ compoundSupplyPackage.price }}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </template>
+
+                                            <!-- 特选馈礼：恢复三选一按钮组（仅展示） -->
+                                            <template v-if="specialGiftPackages.length && isPackageExpired(specialGiftPackages[0])">
+                                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px; max-width: 100%; box-sizing: border-box;">
+                                                    <div style="flex: 1; min-width: 0; display: flex; gap: 8px;">
+                                                        <button type="button" v-for="(pkg, index) in specialGiftPackages" :key="'exp-sp-'+pkg.id"
+                                                            class="training-btn"
+                                                            :class="{ active: selectedSpecialGift === index }"
+                                                            @click="selectSpecialGift(index)"
+                                                            style="flex: 1; min-width: 0; padding: 8px 4px; white-space: nowrap; font-size: 13px;">
+                                                            {{ pkg.name }}
+                                                        </button>
+                                                    </div>
+                                                    <div style="min-width: 60px; flex-shrink: 0;"></div>
+                                                </div>
+                                                <!-- 选中某项后显示资源详情按钮（与原模块一致） -->
+                                                <div v-if="selectedSpecialGift !== null && selectedSpecialGift !== undefined && specialGiftPackages[selectedSpecialGift]" class="crystal-supply-btn-wrapper" style="margin-bottom: 10px;">
+                                                    <div style="display: flex; align-items: center; gap: 8px; max-width: 100%; box-sizing: border-box;">
+                                                        <div class="training-btn crystal-supply-btn active" style="display: flex; gap: 15px; align-items: center; padding: 12px 8px; flex: 1; min-width: 0; cursor: default;">
+                                                            <div class="crystal-supply-left" style="display: flex; align-items: center; min-width: 50px; justify-content: flex-start;">
+                                                                <span class="price-tag" style="background: #8B0000; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; white-space: nowrap;">
+                                                                    {{ (specialGiftPackages[selectedSpecialGift].price / specialGiftPackages[selectedSpecialGift].tickets).toFixed(2) }}
+                                                                </span>
+                                                            </div>
+                                                            <div class="crystal-supply-right" style="display: flex; align-items: center; min-width: 0; gap: 8px; flex: 1; justify-content: flex-start;">
+                                                                <span style="font-weight: bold; white-space: nowrap;">{{ specialGiftPackages[selectedSpecialGift].name }}</span>
+                                                                <img :src="ticketIcon" class="resource-icon" alt="搜索令">
+                                                                <span style="font-weight: bold; white-space: nowrap;">{{ specialGiftPackages[selectedSpecialGift].tickets }}</span>
+                                                            </div>
+                                                        </div>
+                                                        <div style="display: flex; align-items: center; min-width: 60px; flex-shrink: 0; height: 100%;">
+                                                            <div style="text-align: center; font-size: 12px; color: #666; white-space: nowrap;">￥{{ specialGiftPackages[selectedSpecialGift].price }}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </template>
+
+                                            <!-- 其余过期礼包：完整样式卡片，可点选高亮 -->
+                                            <div v-for="pkg in expiredSimplePackages" :key="'expired-' + pkg.id"
+                                                class="crystal-supply-btn-wrapper" style="margin-bottom: 10px;">
+                                                <div style="display: flex; align-items: center; gap: 8px; max-width: 100%; box-sizing: border-box;">
+                                                    <button type="button"
+                                                        class="training-btn crystal-supply-btn"
+                                                        :class="{ active: isExpiredPkgActive(pkg) }"
+                                                        @click="toggleExpiredPkgActive(pkg.id)"
+                                                        style="display: flex; gap: 15px; align-items: center; padding: 12px 8px; flex: 1; min-width: 0;">
+                                                        <div class="crystal-supply-left" style="display: flex; align-items: center; min-width: 50px; justify-content: flex-start;">
+                                                            <span class="price-tag" style="background: #8B0000; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; white-space: nowrap;">
+                                                                {{ expiredPkgAmount(pkg) > 0 ? (pkg.price / expiredPkgAmount(pkg)).toFixed(2) : '-' }}
+                                                            </span>
+                                                        </div>
+                                                        <div class="crystal-supply-right" style="display: flex; align-items: center; min-width: 0; gap: 8px; flex: 1; justify-content: flex-start;">
+                                                            <span style="font-weight: bold; white-space: nowrap;">{{ pkg.name }}（已过期）</span>
+                                                            <img :src="expiredPkgAmountType(pkg) === 'coupon' ? limitedCouponIcon : ticketIcon" class="resource-icon" :alt="expiredPkgAmountType(pkg) === 'coupon' ? '限定券' : '搜索令'">
+                                                            <span style="font-weight: bold; white-space: nowrap;">{{ expiredPkgAmount(pkg) }}</span>
+                                                        </div>
+                                                    </button>
+                                                    <div style="display: flex; align-items: center; min-width: 60px; flex-shrink: 0; height: 100%;">
+                                                        <div style="text-align: center; font-size: 12px; color: #666; white-space: nowrap;">￥{{ pkg.price }}</div>
+                                                    </div>
+                                                </div>
                                             </div>
+
                                             <div v-if="expiredPackages.length === 0" style="font-size: 12px; color: #666; padding: 4px 0 8px;">
                                                 暂无过期礼包
                                             </div>
+                                            </details>
                                         </div>
 
                                     </div>
@@ -8850,14 +9420,11 @@
     </div>       
 
     <script>
-        // 统一计算器模块层级。二级模块默认展开，三级标题随其父模块显示。
+        // 统一计算器模块层级。二级模块默认折叠，三级标题随其父模块显示。
         const calculator = document.querySelector('#app .gacha-calculator');
         calculator.querySelectorAll('.left-panel > .card, .right-panel > .card').forEach(card => {
             card.classList.add('module-level-one');
         });
-
-        // 以下活动模块默认折叠（仅影响初始展开状态，点击标题仍可展开）
-        const collapsedActivityTitles = ['恩慈余光', '公会战', '红岸寻声', '三体联动'];
 
         calculator.querySelectorAll('.right-panel .section-content > .sub-section').forEach(section => {
             const directTitle = Array.from(section.children).find(child => child.matches('h3.sub-title'));
@@ -8875,7 +9442,8 @@
             const titleText = title.textContent.replace(/\s+/g, ' ').trim();
             const details = document.createElement('details');
             details.className = 'collapsible-subsection';
-            details.open = !collapsedActivityTitles.some(name => titleText.startsWith(name));
+            // 所有大模块下的次级模块默认折叠
+            details.open = false;
             const summary = document.createElement('summary');
             summary.className = 'collapsible-subsection-title';
 
@@ -9845,6 +10413,9 @@
                     __rechargeInspectionActiveMigrated: savedData?.__rechargeInspectionActiveMigrated === true,
                     // 高级监察密令各期“已购买”状态：true=已购买不计入68元
                     rechargeInspectionPurchased: { ...(savedData?.rechargeInspectionPurchased || {}) },
+                    // 往期礼包参考的选中高亮状态（纯展示，不参与任何计算）
+                    expiredPackageSelection: {},
+                    expiredSpecialGiftSelection: null,
 
                     // 基石解析剩余奖励
                     foundationLevel: Math.min(10, Math.max(0, Number(savedData?.foundationLevel ?? 0) || 0)),
@@ -11786,12 +12357,18 @@
                 expiredPackages() {
                     return this.expirablePackages.filter(pkg => this.isPackageExpired(pkg));
                 },
+                // 往期参考中以通用卡片展示的礼包（排除复合跃升与特选馈礼，它们单独渲染原样式）
+                expiredSimplePackages() {
+                    const compoundId = this.compoundSupplyPackage.id;
+                    const specialIds = this.specialGiftPackages.map(p => p.id);
+                    return this.expiredPackages.filter(pkg =>
+                        pkg.id !== compoundId && specialIds.indexOf(pkg.id) === -1);
+                },
                 // 受选之录剩余天数（按到期日 2027-01-05 计算）
                 trackingSpecialPackageRemainingDays() {
                     const pkg = this.trackingSpecialPackage;
                     if (!pkg.expiryDate) return 0;
-                    const expiry = new Date(pkg.expiryDate);
-                    expiry.setHours(0, 0, 0, 0);
+                    const expiry = new Date(pkg.expiryDate + 'T05:00:00');
                     return Math.max(0, Math.ceil((expiry - this.todayStart) / (1000 * 60 * 60 * 24)));
                 },
                 // 受选之录限购数量，过期后归零
@@ -14021,6 +14598,39 @@
                     if (!state.active) state.prePurchased = false;
                 },
 
+                // === 往期礼包参考：纯展示用辅助（不影响任何计算） ===
+                // 统一取数量：优先 tickets，其次 limitedCoupons
+                expiredPkgAmount(pkg) {
+                    if (!pkg) return 0;
+                    if (typeof pkg.tickets === 'number') return pkg.tickets;
+                    if (typeof pkg.limitedCoupons === 'number') return pkg.limitedCoupons;
+                    return 0;
+                },
+                // 该数量对应的资源类型：限定券 or 搜索令
+                expiredPkgAmountType(pkg) {
+                    return (pkg && typeof pkg.limitedCoupons === 'number' && typeof pkg.tickets !== 'number') ? 'coupon' : 'ticket';
+                },
+                // 往期礼包：切换礼包自身的启用状态（与原模块交互一致；计算层已排除过期项）
+                toggleExpiredPkgActive(pkgId) {
+                    const pkg = this.expirablePackages.find(p => p.id === pkgId);
+                    if (!pkg) return;
+                    if ('active' in pkg) {
+                        pkg.active = !pkg.active;
+                    } else if ('count' in pkg) {
+                        pkg.count = pkg.count > 0 ? 0 : 1;
+                    } else if ('tickets' in pkg) {
+                        // 无 active/count 的礼包用独立高亮状态
+                        this.expiredPackageSelection[pkgId] = !this.expiredPackageSelection[pkgId];
+                    }
+                },
+                // 往期礼包：读取当前是否启用（高亮）
+                isExpiredPkgActive(pkg) {
+                    if (!pkg) return false;
+                    if ('active' in pkg) return pkg.active === true;
+                    if ('count' in pkg) return (pkg.count || 0) > 0;
+                    return this.expiredPackageSelection[pkg.id] === true;
+                },
+
                 // === 新增：晶源特供（首充）方法 ===
                 // 切换晶源特供按钮购买状态
                 toggleCrystalSupplyButton(index) {
@@ -14159,13 +14769,12 @@
                     return romanNumerals[num] || num;
                 },
 
-                // 活动过期判断：结束日期早于今天（当天 00:00）视为过期
+                // 活动过期判断：结束日期当天凌晨 5:00 结束，早于当前时间视为过期
                 isActivityExpired(activityId) {
                     const act = this.activityList.find(a => a.id === activityId);
                     if (!act || !act.endDate) return false;
-                    const end = new Date(act.endDate + 'T00:00:00');
-                    end.setHours(0, 0, 0, 0);
-                    return end < this.todayStart;
+                    const end = new Date(act.endDate + 'T05:00:00');
+                    return end.getTime() < Date.now();
                 },
 
                 // 活动日期仅用于展示时省略年份，原始数据中的年份保留用于计算
@@ -14173,12 +14782,11 @@
                     return String(dateRange || '').replace(/\d{4}-/g, '');
                 },
 
-                // 礼包过期判断：没有 expiryDate 的礼包（含全部管理局特供礼包）永不过期
+                // 礼包过期判断：到期日当天凌晨 5:00 结束；没有 expiryDate 的礼包永不过期
                 isPackageExpired(pkg) {
                     if (!pkg || !pkg.expiryDate) return false;
-                    const expiry = new Date(pkg.expiryDate);
-                    expiry.setHours(0, 0, 0, 0);
-                    return expiry < this.todayStart;
+                    const expiry = new Date(pkg.expiryDate + 'T05:00:00');
+                    return expiry.getTime() < Date.now();
                 },
 
                 // === 追踪特典 - 受选之录方法 ===
@@ -14208,8 +14816,7 @@
                 // 通用剩余天数（用于「剩余N天」倒计时）
                 packageRemainingDays(pkg) {
                     if (!pkg || !pkg.expiryDate) return 0;
-                    const expiry = new Date(pkg.expiryDate);
-                    expiry.setHours(0, 0, 0, 0);
+                    const expiry = new Date(pkg.expiryDate + 'T05:00:00');
                     return Math.max(0, Math.ceil((expiry - this.todayStart) / (1000 * 60 * 60 * 24)));
                 },
 
@@ -14227,7 +14834,6 @@
 
                 // === 特选馈礼：三选一，选择后其余不可购买 ===
                 selectSpecialGift(index) {
-                    if (!this.specialGiftAvailable) return;
                     this.selectedSpecialGift = (this.selectedSpecialGift === index) ? null : index;
                     this.$nextTick(() => {
                         if (this.sections.pullSummary) this.updatePieChart();
@@ -14257,7 +14863,6 @@
                 // === 追迹秘藏Ⅰ~Ⅵ ===
                 toggleTraceTreasure(index) {
                     const pkg = this.traceTreasures[index];
-                    if (this.isPackageExpired(pkg)) return;
                     pkg.active = !pkg.active;
                     this.$nextTick(() => {
                         if (this.sections.pullSummary) this.updatePieChart();
@@ -14267,7 +14872,6 @@
                 // === 风尚典藏（启示初临 / 显现之镜，限购1次）===
                 toggleFashionCollection(index) {
                     const pkg = this.fashionCollectionPackages[index];
-                    if (this.isPackageExpired(pkg)) return;
                     pkg.active = !pkg.active;
                     this.$nextTick(() => {
                         if (this.sections.pullSummary) this.updatePieChart();
@@ -14277,7 +14881,6 @@
                 // === 养成补给 - 重构越界补给（限购1次）===
                 toggleReconstructionSupply() {
                     const pkg = this.reconstructionSupplyPackage;
-                    if (this.isPackageExpired(pkg)) return;
                     pkg.active = !pkg.active;
                     this.$nextTick(() => {
                         if (this.sections.pullSummary) this.updatePieChart();
@@ -14287,7 +14890,6 @@
                 // === 养成补给 - 复合跃升补给：每组二选一，再点同名取消 ===
                 selectCompoundGroup(groupIndex, option) {
                     const pkg = this.compoundSupplyPackage;
-                    if (this.isPackageExpired(pkg)) return;
                     const key = groupIndex === 0 ? 'group1' : 'group2';
                     pkg[key] = (pkg[key] === option) ? null : option;
                     this.$nextTick(() => {
