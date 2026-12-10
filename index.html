@@ -105,7 +105,7 @@
     
     <script>
     // 应用版本号（与热更新 version.json 的 versionCode 对应）
-    const APP_VERSION = 'v9';
+    const APP_VERSION = 'v20';
 
     // 导出图片专用的内嵌图标（缩略图 base64，用于手绘导出图）
     const EXPORT_ICON_DATA = {
@@ -851,6 +851,17 @@
             font-weight: bold;
             color: #FF6B6B; /* 亮红色 */
             text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+        }
+
+        /* 抽卡模拟标签 */
+        .sim-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #CCCCCC;
+            white-space: nowrap;
         }
 
         /* 资源输入框 */
@@ -3719,6 +3730,11 @@
             color: #2c3e50 !important;
         }
 
+        /* 抽卡模拟标签白天模式字体颜色 */
+        .light-mode .sim-label {
+            color: #2c3e50 !important;
+        }
+
         /* 白天模式样式 */
         .light-mode .page-header {
             background: #ffffff;          /* 页面标题区域背景变白色 */
@@ -6062,6 +6078,7 @@
         @media (max-width: 768px) {
             .gacha-calculator .module-level-three-title { font-size: 13px; }
         }
+
     </style>
 </head>
 <body class="light-mode">
@@ -6487,6 +6504,33 @@
                                                 例如关卡未打满、给复刻池预留、其它异方晶来源等，可填负数（最多扣减当前库存）
                                             </div>
                                         </div>
+
+                                        <!-- 抽卡概率模拟 -->
+                                        <div class="sub-section">
+                                            <div class="sub-title-wrapper">
+                                                <h3 class="sub-title">抽卡概率模拟</h3>
+                                            </div>
+                                            <div class="section-content" style="padding-top: 10px;">
+                                                <div style="font-size: 12px; color: #666; margin-bottom: 10px;">
+                                                    抽数固定取总计模块的 <strong>{{ totalModulePulls }}</strong> 抽。规则：2% 基础，51–70 抽 10%，71–79 抽 20%，第 80 抽必出金；出金只分当期up与非当期up，非当期up即为歪，歪后下次必为当期up。
+                                                </div>
+                                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                                                    <div class="resource-input" style="margin: 0; flex-shrink: 0;">
+                                                        <label style="color: inherit;">当期up</label>
+                                                        <input type="number" v-model.number="simTargetGold" min="0" max="12" step="1" @blur="normalizeSimTarget">
+                                                    </div>
+                                                    <button type="button" class="memory-storm-btn" style="flex: 1;" :class="{ active: simFirstGoldUp }" :disabled="simRunning" @click="simFirstGoldUp = !simFirstGoldUp">首金必出</button>
+                                                    <button type="button" class="memory-storm-btn" style="flex: 1;" :disabled="simRunning" @click="runPullSimulation">
+                                                        {{ simRunning ? '模拟中 ' + simProgress + '%' : '开始模拟' }}
+                                                    </button>
+                                                </div>
+                                                <div v-if="simResult" style="font-size: 12px; line-height: 1.8;">
+                                                    <div>模拟次数：{{ simResult.runs.toLocaleString() }} 次，抽数：{{ simResult.pulls }} 抽</div>
+                                                    <div>当期up：至少 {{ simResult.target }} 个 <strong>{{ simResult.upAtLeast }}</strong>；平均 {{ simResult.upAvg }} 个</div>
+                                                    <div style="color: #666;">说明：默认从零保底开始模拟；开启"首金必出"后第一个金必为当期up，之后正常判定歪不歪。</div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -6565,7 +6609,7 @@
                                                 <div class="item-info">
                                                     <span class="item-title">情绪检测（{{ emotionDetectionCompleted ? (remainingMonths - 1) : remainingMonths }}月）</span>
                                                     <span class="item-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶">{{ totalEmotionDetection }} <img :src="ticketIcon" class="resource-icon" alt="搜索令">{{ totalEmotionDetectionTickets }}
+                                                        <img :src="ticketIcon" class="resource-icon" alt="搜索令">{{ totalEmotionDetectionTickets }}
                                                     </span>
                                                 </div>
                                                 <div class="switch-group small">
@@ -6619,6 +6663,23 @@
                                                             <img :src="alloyIcon" class="resource-icon" alt="多项合金">
                                                         </div>
                                                     </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- 时尚巡回庆典：每周1搜索令，共8周（12-09当周起，含该周），周一重置 -->
+                                            <div class="accumulation-item">
+                                                <div class="item-info">
+                                                    <span class="item-title">时尚巡回庆典（{{ fashionTourWeeksRemaining }}周）</span>
+                                                    <span class="item-value">
+                                                        <img :src="ticketIcon" class="resource-icon" alt="搜索令">{{ fashionTourTickets }}
+                                                    </span>
+                                                </div>
+                                                <div class="switch-group small">
+                                                    <label class="switch">
+                                                        <input type="checkbox" v-model="fashionTourClaimed">
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                    <span class="switch-label">本周已领取</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -7751,7 +7812,7 @@
                                                 <div class="item-info">
                                                     <span class="item-title">活动奖励：</span>
                                                     <span class="item-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.rewardCompleted ? 0 : 800 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.rewardCompleted ? 0 : 1110 }}
                                                     </span>
                                                 </div>
                                                 <div class="switch-group small">
@@ -7802,7 +7863,7 @@
                                                 <div class="item-info">
                                                     <span class="item-title">疑凶追影：</span>
                                                     <span class="item-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.suspectChaseCompleted ? 0 : 70 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.suspectChaseCompleted ? 0 : 60 }}
                                                     </span>
                                                 </div>
                                                 <div class="switch-group small">
@@ -8183,7 +8244,7 @@
                                                 <div class="item-info">
                                                     <span class="item-title">活动奖励：</span>
                                                     <span class="item-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.rewardCompleted ? 0 : 800 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.rewardCompleted ? 0 : 1110 }}
                                                     </span>
                                                 </div>
                                                 <div class="switch-group small">
@@ -8234,7 +8295,7 @@
                                                 <div class="item-info">
                                                     <span class="item-title">疑凶追影：</span>
                                                     <span class="item-value">
-                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.suspectChaseCompleted ? 0 : 70 }}
+                                                        <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ threeBodyLinkage.suspectChaseCompleted ? 0 : 60 }}
                                                     </span>
                                                 </div>
                                                 <div class="switch-group small">
@@ -8317,16 +8378,18 @@
                                             
                                             <div class="resource-input-vertical" style="margin-bottom: 15px;">
                                                 <label style="min-width: 200px; display: flex; align-items: center; gap: 5px;">
-                                                    额外购买
-                                                    <button class="skin-btn" @click="adjustMonthlyCard(-1)">−</button>
-                                                    <span class="skin-count" style="min-width: 40px; text-align: center;">{{ monthlyCardCount }}</span>
-                                                    <button class="skin-btn" @click="adjustMonthlyCard(1)">+</button>
-                                                    张月卡
+                                                    还剩
+                                                    <input type="number" v-model.number="monthlyCardDays" min="0" max="180" step="1" placeholder="0"
+                                                           @blur="normalizeMonthlyCardInput('days')" style="width: 70px;">
+                                                    天，提前购买
+                                                    <input type="number" v-model.number="monthlyCardPrePurchased" min="0" max="6" step="1" placeholder="0"
+                                                           @blur="normalizeMonthlyCardInput('prePurchased')" style="width: 60px;">
+                                                    张
                                                 </label>
                                             </div>
                                             
                                             <div style="font-size: 12px; color: #666; margin-bottom: 15px;">
-                                                额外购买一张月卡可提前拿到300璀璨晶源，负数代表已提前购买，已提前购买则只能拿到每日60异方晶，不计算30RMB
+                                                异方晶按 min(剩余天数, 当前规划期天数)×60 计算（按钮显示按规划期截断）；璀璨晶源与氪金按 ⌈剩余天数/30⌉ − 提前购买张数 张计算（每30天一张、不足30天按一张计；每张300璀璨晶源 / 30元），不受规划期天数截断影响。剩余天数 0-180，提前购买 0-6。
                                             </div>
                                             
                                             <!-- 月卡奖励按钮 -->
@@ -8392,6 +8455,33 @@
                                                 </div>
                                                 <div class="slider-value">
                                                     {{ getSelectedRechargePeriodText() }} 当前等级: {{ rechargeInspectionActive[selectedRechargeInspectionPeriod] === true ? (inspectionLevels[selectedRechargeInspectionPeriod] || 0) : 0 }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- 进阶时尚巡回庆典：奖励与日常积累的时尚巡回庆典同步，另含300璀璨晶源，氪金60元 -->
+                                        <div class="sub-section">
+                                            <h3 class="sub-title" style="display: flex; align-items: center; gap: 10px;">
+                                                <span class="price-tag" style="background: #8B0000; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; white-space: nowrap;">
+                                                    4.62
+                                                </span>
+                                                进阶时尚巡回庆典
+                                            </h3>
+                                            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10px 0 15px;">
+                                                <button
+                                                    type="button"
+                                                    class="training-btn"
+                                                    :class="{ active: advancedFashionTourActive }"
+                                                    :aria-pressed="advancedFashionTourActive"
+                                                    @click="toggleAdvancedFashionTour"
+                                                    style="flex: 1 1 180px; min-width: 0;">
+                                                    进阶时尚巡回庆典
+                                                    <img :src="ticketIcon" class="resource-icon" alt="搜索令"> {{ advancedFashionTourActive ? fashionTourTickets : 0 }}
+                                                    <img :src="premiumCrystalIcon" class="resource-icon" alt="璀璨晶源"> {{ advancedFashionTourPremiumCrystal }}
+                                                </button>
+                                                <div class="switch-group" style="margin: 0;">
+                                                    <label class="switch"><input type="checkbox" v-model="advancedFashionTourPurchased" :disabled="!advancedFashionTourActive" aria-label="进阶时尚巡回庆典已购买"><span class="slider"></span></label>
+                                                    <span class="switch-label">已购买</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -9412,9 +9502,10 @@
                             </div>                    
                         </div>
                     </div>    
-                </div>    
-            </div>    
-        </div>    
+                </div>
+
+            </div>
+        </div>
         <!-- 导出图片提示浮层 -->
         <div v-if="exportToast.visible" class="export-toast" :class="exportToast.type">{{ exportToast.message }}</div>
     </div>       
@@ -9514,6 +9605,7 @@
                     showSideMenu: savedData.showSideMenu !== undefined ? savedData.showSideMenu : true, // 默认显示
                     currentPage: 'calculator', // 当前页面：calculator-攒抽计算器, valueAnalysis-礼包性价比
                     sideGroups: { tools: true, info: true }, // 侧边栏分组展开状态
+
 
                     // 导出图片状态
                     exporting: false,
@@ -10374,6 +10466,8 @@
                     weeklyCompleted: savedData?.weeklyCompleted || false, // 本周周常开关数据
                     dailyShareCompleted: savedData?.dailyShareCompleted || false, // 本周分享开关数据
                     emotionDetectionCompleted: savedData?.emotionDetectionCompleted || false, // 本月情绪检测开关数据
+                    // 时尚巡回庆典：每周1搜索令，共8周（2026-12-09当周起，含该周），周一重置
+                    fashionTourClaimed: savedData?.fashionTourClaimed || false, // 本周已领取：关闭默认计入，打开不计入
                     alloyCount: savedData.alloyCount || 0, // 多项合金兑换输入框数据
                     trackingExchanged: savedData?.trackingExchanged || false, // 本月追踪认证开关数据
                     trackingCertificationCount: savedData?.trackingCertificationCount || 0, // 拥有的黄票数量
@@ -10413,6 +10507,10 @@
                     __rechargeInspectionActiveMigrated: savedData?.__rechargeInspectionActiveMigrated === true,
                     // 高级监察密令各期“已购买”状态：true=已购买不计入68元
                     rechargeInspectionPurchased: { ...(savedData?.rechargeInspectionPurchased || {}) },
+                    // 进阶时尚巡回庆典：按钮默认打开计入；关闭则搜索令/晶源/氪金统统不计入
+                    advancedFashionTourActive: savedData?.advancedFashionTourActive ?? true,
+                    // 已购买开关：仅在按钮打开时可交互，打开则不计入300璀璨晶源与60元
+                    advancedFashionTourPurchased: savedData?.advancedFashionTourPurchased || false,
                     // 往期礼包参考的选中高亮状态（纯展示，不参与任何计算）
                     expiredPackageSelection: {},
                     expiredSpecialGiftSelection: null,
@@ -10694,8 +10792,16 @@
                         ...(savedData?.threeBodyLinkage || {})
                     },
 
-                    monthlyCardCount: savedData?.monthlyCardCount || 0, // 额外购买月卡数量
-                    monthlyCardActive: savedData?.monthlyCardActive || false, // 月卡是否激活
+                    monthlyCardDays: savedData?.monthlyCardDays ?? 30, // 月卡剩余天数（0-180）
+                    monthlyCardPrePurchased: savedData?.monthlyCardPrePurchased ?? 0, // 提前购买月卡张数（0-6）
+                    monthlyCardActive: savedData?.monthlyCardActive ?? false, // 月卡是否激活
+
+                    // 抽卡概率模拟（独立模块，不影响原计算）
+                    simTargetGold: 1, // 目标当期up数 0-6
+                    simRunning: false,
+                    simProgress: 0,
+                    simFirstGoldUp: false,
+                    simResult: null,
                     
                     // 狄斯盈满钵数据
                     disiLevel: savedData?.disiLevel || 0,
@@ -10958,7 +11064,8 @@
                         this.traceTreasureTotalCost +                     // 追踪特典 - 追迹秘藏费用
                         this.fashionCollectionTotalCost +                  // 风尚典藏 - 启示初临/显现之镜费用
                         this.reconstructionSupplyTotalCost +              // 养成补给 - 重构越界补给费用
-                        this.compoundSupplyTotalCost;                     // 养成补给 - 复合跃升补给费用
+                        this.compoundSupplyTotalCost +                    // 养成补给 - 复合跃升补给费用
+                        this.advancedFashionTourCost;                     // 进阶时尚巡回庆典（60元，已购买则不计入）
                 },
 
                 // 统计所有模块的异方晶（用于顶部资源显示）
@@ -11010,8 +11117,10 @@
                     
                     // 只有当启用璀璨晶源抽卡时，璀璨晶源才计入总计
                     const availablePremiumCrystal = this.usePremiumCrystal ? basePremiumCrystal : 0;
+                    // 进阶时尚巡回庆典璀璨晶源（默认计入300，“已购买”开关打开则不计入）
+                    const advancedFashionTourPremium = this.advancedFashionTourPremiumCrystal;
                     
-                    return availablePremiumCrystal + monthlyCardPremium + disiPremium + crystalSupplyPremium + nonFirstCrystalSupplyPremium + permanentPackagePremium + newCrystalPackagePremium + compoundSupplyPremium - this.totalSkinReserve;
+                    return availablePremiumCrystal + monthlyCardPremium + disiPremium + crystalSupplyPremium + nonFirstCrystalSupplyPremium + permanentPackagePremium + newCrystalPackagePremium + compoundSupplyPremium + advancedFashionTourPremium - this.totalSkinReserve;
                     // 总计 = 所有璀璨晶源来源相加 - 皮肤预留的璀璨晶源
                 },
 
@@ -11055,12 +11164,12 @@
                     if (this.isActivityExpired('threeBodyLinkage') || this.threeBodyLinkage.signInCompleted) return 0;
                     const schedule = [
                         { date: '2026-12-09', count: 1 },
-                        { date: '2026-12-10', count: 2 },
-                        { date: '2026-12-11', count: 1 },
-                        { date: '2026-12-12', count: 2 },
+                        { date: '2026-12-10', count: 1 },
+                        { date: '2026-12-11', count: 2 },
+                        { date: '2026-12-12', count: 1 },
                         { date: '2026-12-13', count: 1 },
                         { date: '2026-12-14', count: 1 },
-                        { date: '2026-12-15', count: 2 }
+                        { date: '2026-12-15', count: 3 }
                     ];
                     const today = this.todayStart;
                     return schedule.reduce((sum, item) => {
@@ -11141,7 +11250,8 @@
                         this.nonFirstCrystalSupplyTotalPremiumCrystal +                               // 晶源特供（非首充）璀璨晶源
                         this.permanentPackageTotalPremiumCrystal +                                    // 新人追踪礼包璀璨晶源
                         this.newCrystalPackageTotalPremiumCrystal +                                   // MBCC新人特典璀璨晶源（新增）
-                        this.compoundSupplyTotalPremiumCrystal;                                      // 养成补给 - 复合跃升补给璀璨晶源
+                        this.compoundSupplyTotalPremiumCrystal +                                      // 养成补给 - 复合跃升补给璀璨晶源
+                        this.advancedFashionTourPremiumCrystal;                                       // 进阶时尚巡回庆典璀璨晶源（默认计入300）
                     // 璀璨晶源与异方晶在抽卡时等价（180=1抽），合并后再取整，
                     // 避免各自取整导致抽数丢失：如 120 璀璨 + 120 异方 = 240，应为 1 抽而各自取整为 0 抽
                     // 异方晶部分（付费获得的异方晶）
@@ -11156,6 +11266,7 @@
                     // 搜索令部分（付费获得的搜索令）
                     const rechargeTicketPulls = this.advancedInspectionOrderTickets +                 // 高级监察密令搜索令
                         this.treasureTickets +                                                        // 诡珑珍宝馆搜索令
+                        this.advancedFashionTourTickets +                                             // 进阶时尚巡回庆典额外搜索令（按钮打开才与日常同步计入）
                         this.permanentPackageTotalTickets +                                           // 新人追踪礼包搜索令
                         this.weeklyTrackingPackageTotalTickets +                                      // 每周追踪礼包搜索令
                         this.monthlyTrackingPackage1TotalTickets +                                    // 月度追踪礼包Ⅰ搜索令
@@ -11213,7 +11324,6 @@
                             this.weeklyActiveReward +                   // 周常活跃奖励（每周150异方晶）
                             this.totalDarkZone +                       // 暗域周常奖励（每周450-510异方晶）
                             this.totalDarkZoneFirst +                  // 暗域首通奖励（每期450异方晶）
-                            this.totalEmotionDetection +               // 情绪检测月度奖励（每月50异方晶）
                             this.totalSignInReward +                   // 签到月度奖励（每月100异方晶）
                             this.remainingShareTotal +                 // 每周分享奖励（每周60异方晶）
                             (this.supervisionHarvestCrystal || 0) +    // 一键收取奖励
@@ -11232,7 +11342,8 @@
                         this.totalEmotionDetectionTickets +             // 情绪检测月度搜索令（每月1张）
                         this.totalSignInRewardTickets +                 // 签到奖励搜索令（每月1张）
                         this.totalTrackingCertificationTickets +        // 追踪认证-机密兑换搜索令（黄票兑换）
-                        this.inspectionOrderTotalTickets;               // 监察密令搜索令奖励
+                        this.inspectionOrderTotalTickets +              // 监察密令搜索令奖励
+                        this.fashionTourTickets;                        // 时尚巡回庆典每周1搜索令（共8周）
                 },
 
                 // 装束收集异方晶：五个滑块当前挡位对应奖励之和
@@ -11341,11 +11452,11 @@
                         (this.mercyAfterglow.dispatchCompleted ? 0 : 300)
                     );
                     const redShore = this.isActivityExpired('redShore') ? 0 : this.redShoreCrystal;
-                    // 三体联动：活动奖励800 + 三体假说250 + 疑凶追影70（关闭计入，打开不计入；活动过期归零）
+                    // 三体联动：活动奖励1110 + 三体假说250 + 疑凶追影60（关闭计入，打开不计入；活动过期归零）
                     const threeBody = this.isActivityExpired('threeBodyLinkage') ? 0 : (
-                        (this.threeBodyLinkage.rewardCompleted ? 0 : 800) +
+                        (this.threeBodyLinkage.rewardCompleted ? 0 : 1110) +
                         (this.threeBodyLinkage.hypothesisCompleted ? 0 : 250) +
-                        (this.threeBodyLinkage.suspectChaseCompleted ? 0 : 70)
+                        (this.threeBodyLinkage.suspectChaseCompleted ? 0 : 60)
                     );
                     return mercy + guildWar + redShore + threeBody;
                 },
@@ -11371,7 +11482,8 @@
                 // 分模块计算 - 氪金搜索令
                 rechargeTickets() {
                     return this.advancedInspectionOrderTickets +        // 高级监察密令搜索令奖励
-                        this.treasureTickets;                           // 诡珑珍宝馆搜索令奖励
+                        this.treasureTickets +                          // 诡珑珍宝馆搜索令奖励
+                        this.advancedFashionTourTickets;                // 进阶时尚巡回庆典额外搜索令（按钮打开才与日常同步计入）
                 },   
 
                 // 皮肤预留红晶的璀璨晶源总计
@@ -11574,6 +11686,33 @@
                 totalEmotionDetectionTickets() {
                     return this.calculateMonthlyReward(1, this.emotionDetectionCompleted);
                 },
+
+                // 时尚巡回庆典：起始周为2026-12-07（12-09所在周的周一），每周一重置，每周1张搜索令
+                // 显示的周数 = 从起始周（含）到所选版本的卡池开放/结束当天所覆盖的周数，最多8周
+                fashionTourWeeksRemaining() {
+                    const startMonday = new Date(2026, 11, 7); // 2026-12-07 周一（含12-09这一周）
+                    const totalWeeks = 8; // 共8周上限不变
+                    // 目标日期与周常/签到口径一致：所选版本的卡池开放日，或计算到卡池结束当天
+                    let targetDate = this.selectedTime === 'nextVersion'
+                        ? this.poolDates.nextVersion
+                        : this.poolDates.newYear;
+                    if (this.calculateToPoolEnd) {
+                        targetDate = new Date(targetDate.getTime() + (this.versionWeeks * 7 * 24 * 60 * 60 * 1000));
+                    }
+                    // 目标日期早于起始周，则无覆盖周数
+                    if (targetDate < startMonday) return 0;
+                    // 覆盖的周数（含起始周与结束当天）
+                    const diffDays = Math.floor((targetDate - startMonday) / (1000 * 60 * 60 * 24));
+                    const weeks = Math.floor(diffDays / 7) + 1;
+                    return Math.max(0, Math.min(totalWeeks, weeks));
+                },
+                // 时尚巡回庆典搜索令：每周1张，本周已领取（打开）则不计入本周这1张
+                fashionTourTickets() {
+                    const weeks = this.fashionTourWeeksRemaining;
+                    if (weeks <= 0) return 0;
+                    const effectiveWeeks = this.fashionTourClaimed ? Math.max(0, weeks - 1) : weeks;
+                    return effectiveWeeks * 1;
+                },
                 
                 // 签到奖励目标日期（与月度奖励口径一致：卡池开放日 / 结束日）
                 signInTargetDate() {
@@ -11762,6 +11901,21 @@
                         }
                     }
                     return totalCost;
+                },
+
+                // 进阶时尚巡回庆典璀璨晶源：按钮打开且未“已购买”才计入300，否则0
+                advancedFashionTourPremiumCrystal() {
+                    if (!this.advancedFashionTourActive || this.advancedFashionTourPurchased) return 0;
+                    return 300;
+                },
+                // 进阶时尚巡回庆典氪金费用：按钮打开且未“已购买”才计入60元，否则0
+                advancedFashionTourCost() {
+                    if (!this.advancedFashionTourActive || this.advancedFashionTourPurchased) return 0;
+                    return 60;
+                },
+                // 进阶时尚巡回庆典搜索令：按钮打开才与日常时尚巡回庆典同步计入，关闭则不计入（不受“已购买”开关影响）
+                advancedFashionTourTickets() {
+                    return this.advancedFashionTourActive ? this.fashionTourTickets : 0;
                 },
 
                 // 追踪认证-常规月度兑换
@@ -12119,42 +12273,38 @@
                     return totalTickets;
                 },
 
-                // 月卡璀璨晶源计算
-                monthlyCardPremiumCrystal() {
-                    if (!this.monthlyCardActive) return 0;
-                    // -1表示提前购买，璀璨晶源为0；0及以上按正常计算
-                    if (this.monthlyCardCount === -1) return 0;
-                    // 基础月卡给300，每额外购买1张月卡额外给300
-                    const baseCard = 1; // 基础月卡
-                    const additionalCards = Math.max(0, this.monthlyCardCount); // 额外购买的月卡数量
-                    return (baseCard + additionalCards) * 300;
+                // 月卡输入归一化：剩余天数 0-180 整数
+                monthlyCardDaysValue() {
+                    const value = Number(this.monthlyCardDays);
+                    if (!Number.isFinite(value)) return 0;
+                    return Math.min(180, Math.max(0, Math.floor(value)));
                 },
-                // 月卡每日异方晶计算
+                // 月卡输入归一化：提前购买张数 0-6 整数
+                monthlyCardPrePurchasedValue() {
+                    const value = Number(this.monthlyCardPrePurchased);
+                    if (!Number.isFinite(value)) return 0;
+                    return Math.min(6, Math.max(0, Math.floor(value)));
+                },
+                // 月卡需购买张数：⌈剩余天数/30⌉ − 提前购买张数
+                // 每 30 天一张，不足 30 天按一张计；按原始剩余天数计算，不受当前规划期天数截断影响
+                monthlyCardCardCount() {
+                    if (!this.monthlyCardActive) return 0;
+                    const count = Math.ceil(this.monthlyCardDaysValue / 30) - this.monthlyCardPrePurchasedValue;
+                    return Math.max(0, count);
+                },
+                // 月卡璀璨晶源：每张立即获得 300
+                monthlyCardPremiumCrystal() {
+                    return this.monthlyCardCardCount * 300;
+                },
+                // 月卡每日异方晶：仅此处按当前规划期天数截断（按钮显示与异方晶统计共用）
                 monthlyCardCrystal() {
                     if (!this.monthlyCardActive) return 0;
-                    const days = this.selectedDays;
-                    const crystalPerDay = 60; 
-                    // 计算总月卡天数
-                    let totalCardDays = 0;
-                    if (this.monthlyCardCount === -1) {
-                        // -1：提前购买，使用日常x天的计算方式
-                        totalCardDays = this.selectedDays;
-                    } else if (this.monthlyCardCount >= 0) {
-                        // 0：购买1张月卡30天，1：购买2张月卡60天，以此类推
-                        totalCardDays = 30 * (this.monthlyCardCount + 1);
-                    }
-                    // 实际可用的月卡天数不能超过剩余天数
-                    const actualCardDays = Math.min(totalCardDays, days);
-                    return actualCardDays * crystalPerDay;
+                    const effectiveDays = Math.min(this.monthlyCardDaysValue, this.selectedDays);
+                    return effectiveDays * 60;
                 },
-                // 月卡费用计算
+                // 月卡费用：每张 30 元
                 monthlyCardCost() {
-                    if (!this.monthlyCardActive) return 0;
-                    // -1表示提前购买，不算入氪金金额
-                    if (this.monthlyCardCount === -1) return 0;
-                    // 0表示购买1张，1表示购买2张，以此类推
-                    const totalCards = this.monthlyCardCount + 1;
-                    return totalCards * 30; // 每张月卡30RMB
+                    return this.monthlyCardCardCount * 30;
                 },
 
                 // 狄斯盈满钵异方晶奖励计算
@@ -12626,6 +12776,10 @@
                 emotionDetectionCompleted() {
                     this.saveToLocalStorage();
                 },
+                // 监听时尚巡回庆典本周已领取状态变化并保存数据
+                fashionTourClaimed() {
+                    this.saveToLocalStorage();
+                },
                 // 监听多项合金数量变化并保存数据
                 alloyCount() {
                     this.saveToLocalStorage();
@@ -12859,8 +13013,20 @@
                     },
                     deep: true
                 },
-                // 监听额外购买月卡数量变化并保存数据
-                monthlyCardCount() {
+                // 监听进阶时尚巡回庆典按钮开关状态变化并保存数据
+                advancedFashionTourActive() {
+                    this.saveToLocalStorage();
+                },
+                // 监听进阶时尚巡回庆典“已购买”状态变化并保存数据
+                advancedFashionTourPurchased() {
+                    this.saveToLocalStorage();
+                },
+                // 监听月卡剩余天数变化并保存数据
+                monthlyCardDays() {
+                    this.saveToLocalStorage();
+                },
+                // 监听月卡提前购买张数变化并保存数据
+                monthlyCardPrePurchased() {
                     this.saveToLocalStorage();
                 },
                 // 监听月卡激活状态变化并保存数据
@@ -12997,6 +13163,7 @@
                         weeklyCompleted: this.weeklyCompleted, // 本周周常任务完成状态
                         dailyShareCompleted: this.dailyShareCompleted, // 本周分享任务完成状态
                         emotionDetectionCompleted: this.emotionDetectionCompleted, // 本月情绪检测完成状态
+                        fashionTourClaimed: this.fashionTourClaimed, // 时尚巡回庆典本周已领取状态
                         alloyCount: this.alloyCount, // 多项合金数量
                         useAlloyExchange: this.useAlloyExchange, // 是否使用合金兑换异方晶
                         inspectionLevels: this.inspectionLevels, // 监察密令各期数等级
@@ -13047,11 +13214,14 @@
                         redShoreEcho: this.redShoreEcho, // 红岸寻声活动开关状态
                         threeBodyLinkage: this.threeBodyLinkage, // 三体联动活动开关状态
 
-                        monthlyCardCount: this.monthlyCardCount, // 额外购买月卡数量
+                        monthlyCardDays: this.monthlyCardDays, // 月卡剩余天数（0-180）
+                        monthlyCardPrePurchased: this.monthlyCardPrePurchased, // 提前购买月卡张数（0-6）
                         monthlyCardActive: this.monthlyCardActive, // 月卡激活状态
                         rechargeInspectionLevels: this.rechargeInspectionLevels, // 高级监察密令各期数等级(兼容旧存档)
                         rechargeInspectionActive: this.rechargeInspectionActive, // 高级监察密令开关状态
                         rechargeInspectionPurchased: this.rechargeInspectionPurchased, // 高级监察密令已购买状态
+                        advancedFashionTourActive: this.advancedFashionTourActive, // 进阶时尚巡回庆典按钮开关状态
+                        advancedFashionTourPurchased: this.advancedFashionTourPurchased, // 进阶时尚巡回庆典已购买状态
                         __rechargeInspectionActiveMigrated: this.__rechargeInspectionActiveMigrated, // 开关迁移标记
                         selectedRechargeInspectionPeriod: this.selectedRechargeInspectionPeriod, // 选择的高级监察密令期数
                         disiLevel: this.disiLevel, // 狄斯盈满钵当前等级
@@ -14120,6 +14290,17 @@
                     this.saveToLocalStorage();
                 },
 
+                // 切换进阶时尚巡回庆典按钮：打开才同步计入搜索令/晶源/60元，关闭统统不计入且开关禁用
+                toggleAdvancedFashionTour() {
+                    this.advancedFashionTourActive = !this.advancedFashionTourActive;
+                    // 关闭按钮时重置“已购买”状态，重新打开默认计入
+                    if (!this.advancedFashionTourActive) {
+                        this.advancedFashionTourPurchased = false;
+                    }
+                    this.$forceUpdate();
+                    this.saveToLocalStorage();
+                },
+
                 // 高级监察密令等级只读，点击提示前往普通监察密令模块修改
                 showRechargeInspectionLockedMessage(periodId) {
                     if (this.rechargeInspectionActive[periodId] === true) {
@@ -14490,18 +14671,28 @@
                     }
                 },
                 
-                // 额外购买月卡数量的增减验证
-                adjustMonthlyCard(change) {
-                    const newValue = this.monthlyCardCount + change;
-                    // 检查是否从5增加到6
-                    if (this.monthlyCardCount === 5 && change === 1) {
-                        this.showAutoCloseAlert("剩余有效日期>150天时将无法继续购买月卡");
+                // 月卡输入框失焦时归一化：天数 0-180、提前购买 0-6，空值回退为 0
+                normalizeMonthlyCardInput(type) {
+                    if (type === 'days') {
+                        this.monthlyCardDays = this.monthlyCardDaysValue;
+                    } else if (type === 'prePurchased') {
+                        this.monthlyCardPrePurchased = this.monthlyCardPrePurchasedValue;
+                    }
+                },
+
+                // 归一化目标当期up数输入：0-12 整数，超出提示并钳制为 12
+                normalizeSimTarget() {
+                    const value = Number(this.simTargetGold);
+                    if (!Number.isFinite(value)) {
+                        this.simTargetGold = 0;
                         return;
                     }
-                    // 限制只能在-1到5之间（现在允许到5）
-                    if (newValue >= -1 && newValue <= 5) {
-                        this.monthlyCardCount = newValue;
+                    if (value > 12) {
+                        this.simTargetGold = 12;
+                        this.showAutoCloseAlert('最多抽取2个当期5锁角色');
+                        return;
                     }
+                    this.simTargetGold = Math.min(12, Math.max(0, Math.floor(value)));
                 },
 
                 // 月卡额外购买超数量自动显示&关闭提示
@@ -14535,6 +14726,72 @@
                 // 切换月卡激活状态
                 toggleMonthlyCard() {
                     this.monthlyCardActive = !this.monthlyCardActive;
+                },
+
+                // 十万次抽卡模拟：按联动追踪规则统计当期up数量
+                runPullSimulation() {
+                    if (this.simRunning) return;
+                    const self = this;
+                    this.normalizeSimTarget();
+                    const firstGoldUp = this.simFirstGoldUp;
+                    const target = this.simTargetGold;
+                    const pulls = Math.max(0, Math.floor(Number(this.totalModulePulls) || 0));
+                    const totalRuns = 100000;
+                    const chunkSize = 5000;
+                    const upDist = new Array(50).fill(0);
+                    let upTotal = 0;
+                    let done = 0;
+
+                    this.simRunning = true;
+                    this.simProgress = 0;
+                    this.simResult = null;
+
+                    const runChunk = () => {
+                        const end = Math.min(done + chunkSize, totalRuns);
+                        for (; done < end; done++) {
+                            let pity = 0;
+                            let guaranteeUp = firstGoldUp;
+                            let upCount = 0;
+                            for (let i = 0; i < pulls; i++) {
+                                pity++;
+                                let rate = 0.02;
+                                if (pity >= 80) rate = 1;
+                                else if (pity >= 71) rate = 0.20;
+                                else if (pity >= 51) rate = 0.10;
+                                if (Math.random() < rate) {
+                                    pity = 0;
+                                    if (guaranteeUp || Math.random() < 0.5) {
+                                        upCount++;
+                                        guaranteeUp = false;
+                                    } else {
+                                        guaranteeUp = true;
+                                    }
+                                }
+                            }
+                            upTotal += upCount;
+                            upDist[Math.min(upCount, 49)]++;
+                        }
+                        self.simProgress = Math.round((done / totalRuns) * 100);
+                        if (done < totalRuns) {
+                            setTimeout(runChunk, 0);
+                        } else {
+                            const pct = n => (n / totalRuns * 100).toFixed(2) + '%';
+                            const atLeast = (dist, t) => {
+                                let sum = 0;
+                                for (let i = t; i < dist.length; i++) sum += dist[i];
+                                return pct(sum);
+                            };
+                            self.simResult = {
+                                runs: totalRuns,
+                                pulls: pulls,
+                                target: target,
+                                upAtLeast: atLeast(upDist, target),
+                                upAvg: (upTotal / totalRuns).toFixed(2)
+                            };
+                            self.simRunning = false;
+                        }
+                    };
+                    setTimeout(runChunk, 0);
                 },
 
                 // 计算倒计时显示天数
@@ -14899,6 +15156,24 @@
 
             },
             mounted() {
+                // 旧版月卡数据迁移：monthlyCardCount → 剩余天数 / 提前购买张数
+                try {
+                    const saved = localStorage.getItem('gachaCalculatorData');
+                    const legacy = saved ? JSON.parse(saved) : null;
+                    if (legacy && legacy.monthlyCardDays === undefined && legacy.monthlyCardCount !== undefined) {
+                        const count = Number(legacy.monthlyCardCount);
+                        if (count === -1) {
+                            this.monthlyCardDays = this.selectedDays;
+                            this.monthlyCardPrePurchased = Math.min(6, Math.ceil(this.selectedDays / 30));
+                        } else if (Number.isFinite(count)) {
+                            this.monthlyCardDays = 30 * (Math.max(0, count) + 1);
+                            this.monthlyCardPrePurchased = 0;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('旧版月卡数据迁移失败', e);
+                }
+
                 // 暴露给原生：保存相册结果回调（原生保存完主动回传，避免提示错乱）
                 window.__hailaOnImageSaved = (ok) => this.onImageSavedToGallery(!!ok);
 
