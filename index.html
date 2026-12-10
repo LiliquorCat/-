@@ -104,8 +104,8 @@
     <script src="vue.global.prod.js"></script>
     
     <script>
-    // 应用版本号（与热更新 version.json 的 versionCode 对应）
-    const APP_VERSION = 'v20';
+    // 应用版本号（与热更新 version.json 的 versionCode 对应：12 → 1.12）
+    const APP_VERSION = '1.12';
 
     // 导出图片专用的内嵌图标（缩略图 base64，用于手绘导出图）
     const EXPORT_ICON_DATA = {
@@ -155,7 +155,7 @@
         /* 往期礼包参考：复用统一的 .collapsible-subsection 折叠样式 */
 
         #app button { transition-property: background-color, border-color, color, box-shadow !important; }
-        #app button.mobile-fit-text { min-width: 0; white-space: nowrap; text-overflow: clip; }
+        #app button.mobile-fit-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: clip; }
         #app button.mobile-fit-text span { font-size: inherit !important; }
         #app button.mobile-fit-text .resource-icon { width: 1.3em !important; height: 1.3em !important; margin: 0 0.1em !important; object-fit: contain; }
         /* 复合跃升补给详情卡跟随按钮统一字号 */
@@ -6042,7 +6042,7 @@
                 display: grid !important;
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             }
-            .right-panel .mobile-btn-stack {
+            #app .right-panel .mobile-btn-stack {
                 grid-column: auto !important;
                 display: flex !important;
                 flex-direction: column !important;
@@ -6057,14 +6057,14 @@
                 font-size: 11px !important;
                 box-sizing: border-box !important;
             }
-            .right-panel .mobile-btn-stack .btn-label {
+            #app .right-panel .mobile-btn-stack .btn-label {
                 display: block;
                 max-width: 100%;
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
             }
-            .right-panel .mobile-btn-stack .btn-res {
+            #app .right-panel .mobile-btn-stack .btn-res {
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -6072,7 +6072,7 @@
                 gap: 3px;
                 white-space: nowrap;
             }
-            .right-panel .mobile-btn-stack .resource-icon {
+            #app .right-panel .mobile-btn-stack .resource-icon {
                 width: 1.2em !important;
                 height: 1.2em !important;
                 margin: 0 !important;
@@ -15256,6 +15256,8 @@
                         }
                         commonSize = Math.min(commonSize, size);
                     });
+                    // 所有按钮统一使用基础字号，避免首屏被压到 8px、点击重测后又跳大。
+                    commonSize = Math.max(baseSize, commonSize);
                     visible.forEach(button => button.style.setProperty('font-size', commonSize + 'px', 'important'));
                     // 复合跃升补给详情卡不是 button，但需与礼包按钮使用完全相同的统一字号
                     document.querySelectorAll('#app .compound-detail-card').forEach(card => {
@@ -15266,7 +15268,7 @@
                 return () => { if (!pending) { pending = true; requestAnimationFrame(update); } };
             })();
             const fitRoot = document.getElementById('app');
-            new MutationObserver(fitMobileButtons).observe(fitRoot, { childList: true, subtree: true, characterData: true });
+            // 不在 DOM 变更时重测：点击按钮会改动文本与 class，触发全站字号跳变。
             // 折叠/展开 details 时不重新测量：测量会按"当前可见按钮"重算全局统一字号，
             // 展开更多按钮后 commonSize 变小、折叠后又变大，导致所有按钮字体跳变。
             // 按钮宽度本身不随折叠改变，无需在这些事件里重算。
