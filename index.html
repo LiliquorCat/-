@@ -6004,6 +6004,82 @@
             }
         }
 
+        /* === 移动端：日常积累 / 潜在资源按钮两列，文字在上、资源在下 === */
+        @media (max-width: 768px) {
+            /* 抽卡概率模拟：标签与输入框在上，两个按钮依次竖排 */
+            .sim-controls {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 8px !important;
+                margin-bottom: 10px;
+            }
+            .sim-controls .resource-input {
+                width: 100% !important;
+                margin: 0 !important;
+            }
+            .sim-controls .resource-input input {
+                width: 96px !important;
+                max-width: 96px !important;
+            }
+            .sim-controls .memory-storm-btn {
+                width: 100% !important;
+                flex: none !important;
+            }
+
+            /* 仅日常积累、潜在资源中的按钮组恢复两列；人格色谱与氪金资源不受影响 */
+            .right-panel .module-daily .mobile-stack-buttons,
+            .right-panel .module-daily .training-buttons,
+            .right-panel .module-potential .main-story-columns,
+            .right-panel .module-potential .memory-storm-buttons,
+            .right-panel .module-potential .pollution-nest-buttons,
+            .right-panel .module-potential .cleanup-operation-buttons,
+            .right-panel .module-potential .zero-mirror-columns,
+            .right-panel .module-potential .ex-columns,
+            .right-panel .module-potential .dispatch-columns,
+            .right-panel .module-potential .palma-ruins-row,
+            .right-panel .module-potential .mobile-stack-buttons,
+            .right-panel .module-potential .training-buttons {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+            .right-panel .mobile-btn-stack {
+                grid-column: auto !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 4px;
+                width: 100% !important;
+                min-width: 0 !important;
+                padding: 8px 4px !important;
+                white-space: normal !important;
+                line-height: 1.3;
+                font-size: 11px !important;
+                box-sizing: border-box !important;
+            }
+            .right-panel .mobile-btn-stack .btn-label {
+                display: block;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .right-panel .mobile-btn-stack .btn-res {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 3px;
+                white-space: nowrap;
+            }
+            .right-panel .mobile-btn-stack .resource-icon {
+                width: 1.2em !important;
+                height: 1.2em !important;
+                margin: 0 !important;
+                object-fit: contain;
+            }
+        }
+
         /* 攒抽计算器的三级模块样式 */
         .gacha-calculator .module-level-one > .section-header {
             display: flex;
@@ -6514,7 +6590,7 @@
                                                 <div style="font-size: 12px; color: #666; margin-bottom: 10px;">
                                                     抽数固定取总计模块的 <strong>{{ totalModulePulls }}</strong> 抽。规则：2% 基础，51–70 抽 10%，71–79 抽 20%，第 80 抽必出金；出金只分当期up与非当期up，非当期up即为歪，歪后下次必为当期up。
                                                 </div>
-                                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                                                <div class="sim-controls" style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
                                                     <div class="resource-input" style="margin: 0; flex-shrink: 0;">
                                                         <label style="color: inherit;">当期up</label>
                                                         <input type="number" v-model.number="simTargetGold" min="0" max="12" step="1" @blur="normalizeSimTarget">
@@ -6535,7 +6611,7 @@
                                 </div>
 
                                 <!-- 日常积累 -->
-                                <div class="daily-section card">
+                                <div class="daily-section card module-daily">
                                     <h2 @click="toggleSection('daily')" class="section-header">
                                         <span class="section-header-title">
                                             <svg class="module-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6692,9 +6768,7 @@
                                                     <button 
                                                         class="inspection-period-btn" 
                                                         :class="{ active: (inspectionLevels[period.id] || 0) > 0 }"
-                                                        @click="selectInspectionPeriod(period.id)">
-                                                        {{ period.startDate }}到{{ period.endDate }} <img :src="ticketIcon" class="resource-icon" alt="搜索令">{{ calculateCurrentPeriodTickets(inspectionLevels[period.id]) }}
-                                                    </button>
+                                                        @click="selectInspectionPeriod(period.id)">{{ period.startDate }}到{{ period.endDate }} <img :src="ticketIcon" class="resource-icon" alt="搜索令">{{ calculateCurrentPeriodTickets(inspectionLevels[period.id]) }}</button>
                                                 </div>
                                             </div>
                                             
@@ -6836,11 +6910,8 @@
                                                     :class="{ active: !!dataGapSelections[period.id] }"
                                                     :aria-pressed="!!dataGapSelections[period.id]"
                                                     @click="dataGapSelections[period.id] = !dataGapSelections[period.id]"
-                                                    style="width: 100%; min-width: 0;">
-                                                    {{ period.startDate }}到{{ period.endDate }}
-                                                    <img :src="crystalIcon" class="resource-icon" alt="异方晶">
-                                                    {{ dataGapSelections[period.id] ? 1050 : 0 }}
-                                                </button>
+                                                    style="width: 100%; min-width: 0;">{{ period.startDate }}到{{ period.endDate }} <img :src="crystalIcon" class="resource-icon" alt="异方晶">
+                                                    {{ dataGapSelections[period.id] ? 1050 : 0 }}</button>
                                             </div>
                                         </div>
 
@@ -6853,29 +6924,21 @@
                                             </div>
                                             <div class="training-buttons">
                                                 <button 
-                                                    class="training-btn" 
+                                                    class="training-btn mobile-btn-stack" 
                                                     :class="{ active: trainingModes.steady }"
-                                                    @click="toggleTrainingMode('steady')">
-                                                    B级行动<img :src="crystalIcon" class="resource-icon" alt="异方晶">100<img :src="ticketIcon" class="resource-icon" alt="搜索令">1
-                                                </button>
+                                                    @click="toggleTrainingMode('steady')"><span class="btn-label">B级行动</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">100<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
                                                 <button 
-                                                    class="training-btn" 
+                                                    class="training-btn mobile-btn-stack" 
                                                     :class="{ active: trainingModes.fluctuating }"
-                                                    @click="toggleTrainingMode('fluctuating')">
-                                                    A级行动<img :src="crystalIcon" class="resource-icon" alt="异方晶">100<img :src="ticketIcon" class="resource-icon" alt="搜索令">1
-                                                </button>
+                                                    @click="toggleTrainingMode('fluctuating')"><span class="btn-label">A级行动</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">100<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
                                                 <button 
-                                                    class="training-btn" 
+                                                    class="training-btn mobile-btn-stack" 
                                                     :class="{ active: trainingModes.outOfControl }"
-                                                    @click="toggleTrainingMode('outOfControl')">
-                                                    S级行动<img :src="crystalIcon" class="resource-icon" alt="异方晶">300<img :src="ticketIcon" class="resource-icon" alt="搜索令">1
-                                                </button>
+                                                    @click="toggleTrainingMode('outOfControl')"><span class="btn-label">S级行动</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">300<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
                                                 <button 
-                                                    class="training-btn" 
+                                                    class="training-btn mobile-btn-stack" 
                                                     :class="{ active: trainingModes.crazy }"
-                                                    @click="toggleTrainingMode('crazy')">
-                                                    S+级行动<img :src="crystalIcon" class="resource-icon" alt="异方晶">80
-                                                </button>
+                                                    @click="toggleTrainingMode('crazy')"><span class="btn-label">S+级行动</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">80</span></button>
                                             </div>
                                         </div>
 
@@ -6883,7 +6946,7 @@
                                 </div>
 
                                 <!-- 潜在资源 -->
-                                <div class="potential-section card">
+                                <div class="potential-section card module-potential">
                                     <h2 @click="toggleSection('potential')" class="section-header">
                                         <span class="section-header-title">
                                             <svg class="module-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6899,29 +6962,29 @@
                                         <div class="sub-section">
                                             <h3 class="sub-title">狄斯城（主线）</h3>
                                             <div class="main-story-buttons"><div class="main-story-columns">
-                                                    <button class="main-story-btn" :class="{ active: mainStory.chaosBeyondA }" @click="toggleMainStory('chaosBeyondA')">01混沌彼岸A<img :src="crystalIcon" class="resource-icon" alt="异方晶">905<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.chaosBeyondB }" @click="toggleMainStory('chaosBeyondB')">02混沌彼岸B<img :src="crystalIcon" class="resource-icon" alt="异方晶">1095<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.unownedCavernA }" @click="toggleMainStory('unownedCavernA')">03无主地窟A<img :src="crystalIcon" class="resource-icon" alt="异方晶">1060<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.unownedCavernB }" @click="toggleMainStory('unownedCavernB')">04无主地窟B<img :src="crystalIcon" class="resource-icon" alt="异方晶">1095<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.kiranSquareA }" @click="toggleMainStory('kiranSquareA')">05奇兰广场A<img :src="crystalIcon" class="resource-icon" alt="异方晶">1130<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.kiranSquareB }" @click="toggleMainStory('kiranSquareB')">06奇兰广场B<img :src="crystalIcon" class="resource-icon" alt="异方晶">1165<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.carnivalA }" @click="toggleMainStory('carnivalA')">07嘉年华A<img :src="crystalIcon" class="resource-icon" alt="异方晶">1130<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.carnivalB }" @click="toggleMainStory('carnivalB')">08嘉年华B<img :src="crystalIcon" class="resource-icon" alt="异方晶">800<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.refugeeCampA }" @click="toggleMainStory('refugeeCampA')">09锈烬箴铭A<img :src="crystalIcon" class="resource-icon" alt="异方晶">1025<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.refugeeCampB }" @click="toggleMainStory('refugeeCampB')">10锈烬箴铭B<img :src="crystalIcon" class="resource-icon" alt="异方晶">1095<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.muddyDarkTrapA }" @click="toggleMainStory('muddyDarkTrapA')">11蹈火焚城A<img :src="crystalIcon" class="resource-icon" alt="异方晶">1235<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.muddyDarkTrapB }" @click="toggleMainStory('muddyDarkTrapB')">12蹈火焚城B<img :src="crystalIcon" class="resource-icon" alt="异方晶">505<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" style="grid-column: 1 / -1; width: calc((100% - 10px) / 2);" :class="{ active: mainStory.highTowerBlackRing }" @click="toggleMainStory('highTowerBlackRing')">13弱者<img :src="crystalIcon" class="resource-icon" alt="异方晶">2055<img :src="ticketIcon" class="resource-icon" alt="搜索令">2</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.darkSurgeA }" @click="toggleMainStory('darkSurgeA')">N1暗涌A<img :src="crystalIcon" class="resource-icon" alt="异方晶">905<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.darkSurgeB }" @click="toggleMainStory('darkSurgeB')">N2暗涌B<img :src="crystalIcon" class="resource-icon" alt="异方晶">835<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.goldFeastA }" @click="toggleMainStory('goldFeastA')">N3碎金盛宴A<img :src="crystalIcon" class="resource-icon" alt="异方晶">800<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.goldFeastB }" @click="toggleMainStory('goldFeastB')">N4碎金盛宴B<img :src="crystalIcon" class="resource-icon" alt="异方晶">800<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" style="grid-column: 1 / -1; width: calc((100% - 10px) / 2);" :class="{ active: mainStory.canFeng }" @click="toggleMainStory('canFeng')">N5-N6残锋<img :src="crystalIcon" class="resource-icon" alt="异方晶">995</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.dawnA }" @click="toggleMainStory('dawnA')">N7歧行至破晓A<img :src="crystalIcon" class="resource-icon" alt="异方晶">835<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.dawnB }" @click="toggleMainStory('dawnB')">N8歧行至破晓B<img :src="crystalIcon" class="resource-icon" alt="异方晶">835<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.blueDomeA }" @click="toggleMainStory('blueDomeA')">N9苍蓝穹顶A<img :src="crystalIcon" class="resource-icon" alt="异方晶">825<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" :class="{ active: mainStory.blueDomeB }" @click="toggleMainStory('blueDomeB')">N10苍蓝穹顶B<img :src="crystalIcon" class="resource-icon" alt="异方晶">860<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</button>
-                                                    <button class="main-story-btn" style="grid-column: 1 / -1; width: calc((100% - 10px) / 2);" :class="{ active: mainStory.finalEcho }" @click="toggleMainStory('finalEcho')">N11-N12绝响<img :src="crystalIcon" class="resource-icon" alt="异方晶">2295</button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.chaosBeyondA }" @click="toggleMainStory('chaosBeyondA')"><span class="btn-label">01混沌彼岸A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">905<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.chaosBeyondB }" @click="toggleMainStory('chaosBeyondB')"><span class="btn-label">02混沌彼岸B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">1095<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.unownedCavernA }" @click="toggleMainStory('unownedCavernA')"><span class="btn-label">03无主地窟A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">1060<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.unownedCavernB }" @click="toggleMainStory('unownedCavernB')"><span class="btn-label">04无主地窟B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">1095<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.kiranSquareA }" @click="toggleMainStory('kiranSquareA')"><span class="btn-label">05奇兰广场A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">1130<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.kiranSquareB }" @click="toggleMainStory('kiranSquareB')"><span class="btn-label">06奇兰广场B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">1165<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.carnivalA }" @click="toggleMainStory('carnivalA')"><span class="btn-label">07嘉年华A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">1130<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.carnivalB }" @click="toggleMainStory('carnivalB')"><span class="btn-label">08嘉年华B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">800<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.refugeeCampA }" @click="toggleMainStory('refugeeCampA')"><span class="btn-label">09锈烬箴铭A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">1025<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.refugeeCampB }" @click="toggleMainStory('refugeeCampB')"><span class="btn-label">10锈烬箴铭B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">1095<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.muddyDarkTrapA }" @click="toggleMainStory('muddyDarkTrapA')"><span class="btn-label">11蹈火焚城A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">1235<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.muddyDarkTrapB }" @click="toggleMainStory('muddyDarkTrapB')"><span class="btn-label">12蹈火焚城B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">505<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" style="grid-column: 1 / -1; width: calc((100% - 10px) / 2);" :class="{ active: mainStory.highTowerBlackRing }" @click="toggleMainStory('highTowerBlackRing')"><span class="btn-label">13弱者</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">2055<img :src="ticketIcon" class="resource-icon" alt="搜索令">2</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.darkSurgeA }" @click="toggleMainStory('darkSurgeA')"><span class="btn-label">N1暗涌A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">905<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.darkSurgeB }" @click="toggleMainStory('darkSurgeB')"><span class="btn-label">N2暗涌B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">835<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.goldFeastA }" @click="toggleMainStory('goldFeastA')"><span class="btn-label">N3碎金盛宴A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">800<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.goldFeastB }" @click="toggleMainStory('goldFeastB')"><span class="btn-label">N4碎金盛宴B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">800<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" style="grid-column: 1 / -1; width: calc((100% - 10px) / 2);" :class="{ active: mainStory.canFeng }" @click="toggleMainStory('canFeng')"><span class="btn-label">N5-N6残锋</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">995</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.dawnA }" @click="toggleMainStory('dawnA')"><span class="btn-label">N7歧行至破晓A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">835<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.dawnB }" @click="toggleMainStory('dawnB')"><span class="btn-label">N8歧行至破晓B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">835<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.blueDomeA }" @click="toggleMainStory('blueDomeA')"><span class="btn-label">N9苍蓝穹顶A</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">825<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" :class="{ active: mainStory.blueDomeB }" @click="toggleMainStory('blueDomeB')"><span class="btn-label">N10苍蓝穹顶B</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">860<img :src="ticketIcon" class="resource-icon" alt="搜索令">1</span></button>
+                                                    <button class="main-story-btn mobile-btn-stack" style="grid-column: 1 / -1; width: calc((100% - 10px) / 2);" :class="{ active: mainStory.finalEcho }" @click="toggleMainStory('finalEcho')"><span class="btn-label">N11-N12绝响</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">2295</span></button>
                                             </div></div>
                                         <!-- 章节完整度 -->
                                         <div style="margin-top: 15px;">
@@ -6976,9 +7039,7 @@
                                         <!-- 任职履历 -->
                                         <div style="margin-top: 15px;">
                                             <h4 class="score-title">任职履历</h4>
-                                            <button type="button" class="main-story-btn" :class="{ active: careerLevelReward }" :aria-pressed="careerLevelReward" @click="careerLevelReward = !careerLevelReward">
-                                                等级养成Lv.6 <img :src="ticketIcon" class="resource-icon" alt="搜索令"> 1
-                                            </button>
+                                            <button type="button" class="main-story-btn mobile-btn-stack" :class="{ active: careerLevelReward }" :aria-pressed="careerLevelReward" @click="careerLevelReward = !careerLevelReward"><span class="btn-label">等级养成Lv.6</span><span class="btn-res"><img :src="ticketIcon" class="resource-icon" alt="搜索令"> 1</span></button>
                                             <div class="action-summary" style="margin-top: 10px;">
                                                 <div class="summary-header action-summary-header"><div class="summary-header-inner">
                                                     <span class="summary-text action-summary-text">{{ careerMilestones[careerMilestoneLevel].name }}</span>
@@ -6998,18 +7059,18 @@
                                             <h3 class="sub-title">零镜系统（世界观）</h3>
                                             <div class="zero-mirror-buttons"><div class="zero-mirror-columns">
                                                 <div class="zero-mirror-column">
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.disCity }" @click="toggleZeroMirror('disCity')">城邦概述<img :src="crystalIcon" class="resource-icon" alt="异方晶">20</button>
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.syndicate }" @click="toggleZeroMirror('syndicate')">辛迪加<img :src="crystalIcon" class="resource-icon" alt="异方晶">180</button>
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.newCity }" @click="toggleZeroMirror('newCity')">新城<img :src="crystalIcon" class="resource-icon" alt="异方晶">120</button>
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.rustRiver }" @click="toggleZeroMirror('rustRiver')">锈河<img :src="crystalIcon" class="resource-icon" alt="异方晶">60</button>
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.foreignLand }" @click="toggleZeroMirror('foreignLand')">外邦<img :src="crystalIcon" class="resource-icon" alt="异方晶">140</button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.disCity }" @click="toggleZeroMirror('disCity')"><span class="btn-label">城邦概述</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">20</span></button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.syndicate }" @click="toggleZeroMirror('syndicate')"><span class="btn-label">辛迪加</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">180</span></button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.newCity }" @click="toggleZeroMirror('newCity')"><span class="btn-label">新城</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">120</span></button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.rustRiver }" @click="toggleZeroMirror('rustRiver')"><span class="btn-label">锈河</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">60</span></button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.foreignLand }" @click="toggleZeroMirror('foreignLand')"><span class="btn-label">外邦</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">140</span></button>
                                                 </div>
                                                 <div class="zero-mirror-column">
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.innerSea }" @click="toggleZeroMirror('innerSea')">内海<img :src="crystalIcon" class="resource-icon" alt="异方晶">80</button>
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.upperCourt }" @click="toggleZeroMirror('upperCourt')">上庭<img :src="crystalIcon" class="resource-icon" alt="异方晶">0</button>
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.underground }" @click="toggleZeroMirror('underground')">地底<img :src="crystalIcon" class="resource-icon" alt="异方晶">0</button>
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.madEvil }" @click="toggleZeroMirror('madEvil')">狂厄<img :src="crystalIcon" class="resource-icon" alt="异方晶">340</button>
-                                                    <button class="zero-mirror-btn" :class="{ active: zeroMirror.nightChronicle }" @click="toggleZeroMirror('nightChronicle')">入夜纪念<img :src="crystalIcon" class="resource-icon" alt="异方晶">200</button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.innerSea }" @click="toggleZeroMirror('innerSea')"><span class="btn-label">内海</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">80</span></button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.upperCourt }" @click="toggleZeroMirror('upperCourt')"><span class="btn-label">上庭</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">0</span></button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.underground }" @click="toggleZeroMirror('underground')"><span class="btn-label">地底</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">0</span></button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.madEvil }" @click="toggleZeroMirror('madEvil')"><span class="btn-label">狂厄</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">340</span></button>
+                                                    <button class="zero-mirror-btn mobile-btn-stack" :class="{ active: zeroMirror.nightChronicle }" @click="toggleZeroMirror('nightChronicle')"><span class="btn-label">入夜纪念</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">200</span></button>
                                                 </div>
                                             </div></div>
                                         </div>
@@ -7093,56 +7154,38 @@
                                             <div class="ex-buttons">
                                                 <div class="ex-columns">
                                                         <button 
-                                                            class="ex-btn" 
+                                                            class="ex-btn mobile-btn-stack" 
                                                             :class="{ active: darkShadowEx.chaosBeyond }"
-                                                            @click="toggleDarkShadowEx('chaosBeyond')">
-                                                            EX01混沌彼岸·暗影<img :src="crystalIcon" class="resource-icon" alt="异方晶">720
-                                                        </button>
+                                                            @click="toggleDarkShadowEx('chaosBeyond')"><span class="btn-label">EX01混沌彼岸·暗影</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">720</span></button>
                                                         <button 
-                                                            class="ex-btn" 
+                                                            class="ex-btn mobile-btn-stack" 
                                                             :class="{ active: darkShadowEx.unownedCavern }"
-                                                            @click="toggleDarkShadowEx('unownedCavern')">
-                                                            EX02无主地窟·暗影<img :src="crystalIcon" class="resource-icon" alt="异方晶">720
-                                                        </button>
+                                                            @click="toggleDarkShadowEx('unownedCavern')"><span class="btn-label">EX02无主地窟·暗影</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">720</span></button>
                                                         <button 
-                                                            class="ex-btn" 
+                                                            class="ex-btn mobile-btn-stack" 
                                                             :class="{ active: darkShadowEx.kiranSquare }"
-                                                            @click="toggleDarkShadowEx('kiranSquare')">
-                                                            EX03奇兰广场·暗影<img :src="crystalIcon" class="resource-icon" alt="异方晶">590
-                                                        </button>
+                                                            @click="toggleDarkShadowEx('kiranSquare')"><span class="btn-label">EX03奇兰广场·暗影</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">590</span></button>
                                                         <button 
-                                                            class="ex-btn" 
+                                                            class="ex-btn mobile-btn-stack" 
                                                             :class="{ active: darkShadowEx.carnival }"
-                                                            @click="toggleDarkShadowEx('carnival')">
-                                                            EX04嘉年华·暗影<img :src="crystalIcon" class="resource-icon" alt="异方晶">650
-                                                        </button>
+                                                            @click="toggleDarkShadowEx('carnival')"><span class="btn-label">EX04嘉年华·暗影</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">650</span></button>
                                                         <button 
-                                                            class="ex-btn" 
+                                                            class="ex-btn mobile-btn-stack" 
                                                             :class="{ active: darkShadowEx.highTowerBlackRing }"
-                                                            @click="toggleDarkShadowEx('highTowerBlackRing')">
-                                                            EX05高塔黑环·暗影<img :src="crystalIcon" class="resource-icon" alt="异方晶">650
-                                                        </button>
+                                                            @click="toggleDarkShadowEx('highTowerBlackRing')"><span class="btn-label">EX05高塔黑环·暗影</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">650</span></button>
                                                         <button 
-                                                            class="ex-btn" 
+                                                            class="ex-btn mobile-btn-stack" 
                                                             :class="{ active: darkShadowEx.luxuryFeastFog }"
-                                                            @click="toggleDarkShadowEx('luxuryFeastFog')">
-                                                            EX06奢宴浓雾·暗影<img :src="crystalIcon" class="resource-icon" alt="异方晶">650
-                                                        </button>
+                                                            @click="toggleDarkShadowEx('luxuryFeastFog')"><span class="btn-label">EX06奢宴浓雾·暗影</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">650</span></button>
                                                         <button 
-                                                            class="ex-btn" 
+                                                            class="ex-btn mobile-btn-stack" 
                                                             :class="{ active: darkShadowEx.drowningRainCity }"
-                                                            @click="toggleDarkShadowEx('drowningRainCity')">
-                                                            EX07溺雨垂城·暗影<img :src="crystalIcon" class="resource-icon" alt="异方晶">650
-                                                        </button>
+                                                            @click="toggleDarkShadowEx('drowningRainCity')"><span class="btn-label">EX07溺雨垂城·暗影</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">650</span></button>
                                                         <button 
-                                                            class="ex-btn" 
+                                                            class="ex-btn mobile-btn-stack" 
                                                             :class="{ active: darkShadowEx.goldFeast }"
-                                                            @click="toggleDarkShadowEx('goldFeast')">
-                                                            EX08碎金盛宴·暗影<img :src="crystalIcon" class="resource-icon" alt="异方晶">650
-                                                        </button>
-                                                        <button class="ex-btn" :class="{ active: darkShadowEx.dawn }" @click="toggleDarkShadowEx('dawn')">
-                                                            EX09歧行至破晓·暗影<img :src="crystalIcon" class="resource-icon" alt="异方晶">650
-                                                        </button>
+                                                            @click="toggleDarkShadowEx('goldFeast')"><span class="btn-label">EX08碎金盛宴·暗影</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">650</span></button>
+                                                        <button class="ex-btn mobile-btn-stack" :class="{ active: darkShadowEx.dawn }" @click="toggleDarkShadowEx('dawn')"><span class="btn-label">EX09歧行至破晓·暗影</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">650</span></button>
                                                 </div>
                                             </div>
                                         </div>
@@ -7155,23 +7198,17 @@
                                             <h4 class="score-title">记忆风暴</h4>
                                             <div class="memory-storm-buttons">
                                                 <button 
-                                                    class="memory-storm-btn" 
+                                                    class="memory-storm-btn mobile-btn-stack" 
                                                     :class="{ active: memoryStorm.memoryAnomaly }"
-                                                    @click="toggleMemoryStorm('memoryAnomaly')">
-                                                    记忆畸点<img :src="crystalIcon" class="resource-icon" alt="异方晶">350
-                                                </button>
+                                                    @click="toggleMemoryStorm('memoryAnomaly')"><span class="btn-label">记忆畸点</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">350</span></button>
                                                 <button 
-                                                    class="memory-storm-btn" 
+                                                    class="memory-storm-btn mobile-btn-stack" 
                                                     :class="{ active: memoryStorm.impressionAnomaly }"
-                                                    @click="toggleMemoryStorm('impressionAnomaly')">
-                                                    印象畸点<img :src="crystalIcon" class="resource-icon" alt="异方晶">350
-                                                </button>
+                                                    @click="toggleMemoryStorm('impressionAnomaly')"><span class="btn-label">印象畸点</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">350</span></button>
                                                 <button 
-                                                    class="memory-storm-btn" 
+                                                    class="memory-storm-btn mobile-btn-stack" 
                                                     :class="{ active: memoryStorm.echoAnomaly }"
-                                                    @click="toggleMemoryStorm('echoAnomaly')">
-                                                    残响畸点<img :src="crystalIcon" class="resource-icon" alt="异方晶">350
-                                                </button>
+                                                    @click="toggleMemoryStorm('echoAnomaly')"><span class="btn-label">残响畸点</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">350</span></button>
                                             </div>
                                         </div>
 
@@ -7180,17 +7217,13 @@
                                             <h4 class="score-title">污染之巢</h4>
                                             <div class="pollution-nest-buttons">
                                                 <button 
-                                                    class="pollution-nest-btn" 
+                                                    class="pollution-nest-btn mobile-btn-stack" 
                                                     :class="{ active: pollutionNest.forbiddenZoneProbe }"
-                                                    @click="togglePollutionNest('forbiddenZoneProbe')">
-                                                    禁区探查<img :src="crystalIcon" class="resource-icon" alt="异方晶">350
-                                                </button>
+                                                    @click="togglePollutionNest('forbiddenZoneProbe')"><span class="btn-label">禁区探查</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">350</span></button>
                                                 <button 
-                                                    class="pollution-nest-btn" 
+                                                    class="pollution-nest-btn mobile-btn-stack" 
                                                     :class="{ active: pollutionNest.extremeDomainSearch }"
-                                                    @click="togglePollutionNest('extremeDomainSearch')">
-                                                    极域搜寻<img :src="crystalIcon" class="resource-icon" alt="异方晶">210
-                                                </button>
+                                                    @click="togglePollutionNest('extremeDomainSearch')"><span class="btn-label">极域搜寻</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">210</span></button>
                                             </div>
                                         </div>
 
@@ -7199,17 +7232,13 @@
                                             <h4 class="score-title">清剿行动</h4>
                                             <div class="cleanup-operation-buttons">
                                                 <button 
-                                                    class="cleanup-operation-btn" 
+                                                    class="cleanup-operation-btn mobile-btn-stack" 
                                                     :class="{ active: cleanupOperation.goldRush }"
-                                                    @click="toggleCleanupOperation('goldRush')">
-                                                    淘金狂热<img :src="crystalIcon" class="resource-icon" alt="异方晶">350
-                                                </button>
+                                                    @click="toggleCleanupOperation('goldRush')"><span class="btn-label">淘金狂热</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">350</span></button>
                                                 <button 
-                                                    class="cleanup-operation-btn" 
+                                                    class="cleanup-operation-btn mobile-btn-stack" 
                                                     :class="{ active: cleanupOperation.ominousSeed }"
-                                                    @click="toggleCleanupOperation('ominousSeed')">
-                                                    恶兆之种<img :src="crystalIcon" class="resource-icon" alt="异方晶">350
-                                                </button>
+                                                    @click="toggleCleanupOperation('ominousSeed')"><span class="btn-label">恶兆之种</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">350</span></button>
                                             </div>
                                         </div>
 
@@ -7219,45 +7248,33 @@
                                             <div class="palma-ruins-buttons">
                                                 <div class="palma-ruins-row">
                                                     <button 
-                                                        class="palma-ruins-btn" 
+                                                        class="palma-ruins-btn mobile-btn-stack" 
                                                         :class="{ active: palmaRuins.tenacious }"
-                                                        @click="togglePalmaRuins('tenacious')">
-                                                        坚韧<img :src="crystalIcon" class="resource-icon" alt="异方晶">280
-                                                    </button>
+                                                        @click="togglePalmaRuins('tenacious')"><span class="btn-label">坚韧</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">280</span></button>
                                                     <button 
-                                                        class="palma-ruins-btn" 
+                                                        class="palma-ruins-btn mobile-btn-stack" 
                                                         :class="{ active: palmaRuins.berserk }"
-                                                        @click="togglePalmaRuins('berserk')">
-                                                        狂暴<img :src="crystalIcon" class="resource-icon" alt="异方晶">280
-                                                    </button>
+                                                        @click="togglePalmaRuins('berserk')"><span class="btn-label">狂暴</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">280</span></button>
                                                 </div>
                                                 <div class="palma-ruins-row">
                                                     <button 
-                                                        class="palma-ruins-btn" 
+                                                        class="palma-ruins-btn mobile-btn-stack" 
                                                         :class="{ active: palmaRuins.mysterious }"
-                                                        @click="togglePalmaRuins('mysterious')">
-                                                        诡秘<img :src="crystalIcon" class="resource-icon" alt="异方晶">280
-                                                    </button>
+                                                        @click="togglePalmaRuins('mysterious')"><span class="btn-label">诡秘</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">280</span></button>
                                                     <button 
-                                                        class="palma-ruins-btn" 
+                                                        class="palma-ruins-btn mobile-btn-stack" 
                                                         :class="{ active: palmaRuins.precise }"
-                                                        @click="togglePalmaRuins('precise')">
-                                                        精准<img :src="crystalIcon" class="resource-icon" alt="异方晶">280
-                                                    </button>
+                                                        @click="togglePalmaRuins('precise')"><span class="btn-label">精准</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">280</span></button>
                                                 </div>
                                                 <div class="palma-ruins-row">
                                                     <button 
-                                                        class="palma-ruins-btn" 
+                                                        class="palma-ruins-btn mobile-btn-stack" 
                                                         :class="{ active: palmaRuins.supernatural }"
-                                                        @click="togglePalmaRuins('supernatural')">
-                                                        异能<img :src="crystalIcon" class="resource-icon" alt="异方晶">280
-                                                    </button>
+                                                        @click="togglePalmaRuins('supernatural')"><span class="btn-label">异能</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">280</span></button>
                                                     <button 
-                                                        class="palma-ruins-btn" 
+                                                        class="palma-ruins-btn mobile-btn-stack" 
                                                         :class="{ active: palmaRuins.inspiration }"
-                                                        @click="togglePalmaRuins('inspiration')">
-                                                        启迪<img :src="crystalIcon" class="resource-icon" alt="异方晶">280
-                                                    </button>
+                                                        @click="togglePalmaRuins('inspiration')"><span class="btn-label">启迪</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">280</span></button>
                                                 </div>
                                             </div>
                                         </div>
@@ -7273,31 +7290,23 @@
                                                     <div class="dispatch-columns">
                                                         <div class="dispatch-column">
                                                             <button 
-                                                                class="dispatch-btn" 
+                                                                class="dispatch-btn mobile-btn-stack" 
                                                                 :class="{ active: selectedDispatchArea === 'syndicate' }"
-                                                                @click="selectDispatchArea('syndicate')">
-                                                                辛迪加<img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ dispatchReputation.syndicate.crystal }}
-                                                            </button>
+                                                                @click="selectDispatchArea('syndicate')"><span class="btn-label">辛迪加</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ dispatchReputation.syndicate.crystal }}</span></button>
                                                             <button 
-                                                                class="dispatch-btn" 
+                                                                class="dispatch-btn mobile-btn-stack" 
                                                                 :class="{ active: selectedDispatchArea === 'newCity' }"
-                                                                @click="selectDispatchArea('newCity')">
-                                                                新城<img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ dispatchReputation.newCity.crystal }}
-                                                            </button>
+                                                                @click="selectDispatchArea('newCity')"><span class="btn-label">新城</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ dispatchReputation.newCity.crystal }}</span></button>
                                                         </div>
                                                         <div class="dispatch-column">
                                                             <button 
-                                                                class="dispatch-btn" 
+                                                                class="dispatch-btn mobile-btn-stack" 
                                                                 :class="{ active: selectedDispatchArea === 'innerBay' }"
-                                                                @click="selectDispatchArea('innerBay')">
-                                                                里湾<img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ dispatchReputation.innerBay.crystal }}
-                                                            </button>
+                                                                @click="selectDispatchArea('innerBay')"><span class="btn-label">里湾</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ dispatchReputation.innerBay.crystal }}</span></button>
                                                             <button 
-                                                                class="dispatch-btn" 
+                                                                class="dispatch-btn mobile-btn-stack" 
                                                                 :class="{ active: selectedDispatchArea === 'sandSea' }"
-                                                                @click="selectDispatchArea('sandSea')">
-                                                                砂海<img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ dispatchReputation.sandSea.crystal }}
-                                                            </button>
+                                                                @click="selectDispatchArea('sandSea')"><span class="btn-label">砂海</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ dispatchReputation.sandSea.crystal }}</span></button>
                                                         </div>
                                                     </div>
                                                 </div>                                    
@@ -7408,11 +7417,9 @@
                                             </div>
                                             <!-- 审查·海拉 -->                                
                                             <button 
-                                                class="character-development-btn" 
+                                                class="character-development-btn mobile-btn-stack" 
                                                 :class="{ active: characterDevelopment.haylaReviewed }"
-                                                @click="toggleHaylaReview">
-                                                {{ characterDevelopment.haylaReviewed ? '已审查海拉！' : '未审查海拉！' }}
-                                            </button>
+                                                @click="toggleHaylaReview"><span class="btn-label">{{ characterDevelopment.haylaReviewed ? '已审查海拉！' : '未审查海拉！' }}</span></button>
                                         </div>
 
                                         <!-- 梦境 -->
@@ -7420,11 +7427,11 @@
                                             <h3 class="sub-title">梦境</h3>
                                             <h4 class="score-title">窥心</h4>
                                             <div class="mobile-stack-buttons" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-                                                <button v-for="item in dreamInsightRewards" :key="item.id" type="button" class="main-story-btn" :class="{ active: !!dreamSelections[item.id] }" :aria-pressed="!!dreamSelections[item.id]" @click="dreamSelections[item.id] = !dreamSelections[item.id]">{{ item.name }} <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ item.crystal }}</button>
+                                                <button v-for="item in dreamInsightRewards" :key="item.id" type="button" class="main-story-btn mobile-btn-stack" :class="{ active: !!dreamSelections[item.id] }" :aria-pressed="!!dreamSelections[item.id]" @click="dreamSelections[item.id] = !dreamSelections[item.id]"><span class="btn-label">{{ item.name }}</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ item.crystal }}</span></button>
                                             </div>
                                             <h4 class="score-title">溯时</h4>
                                             <div class="mobile-stack-buttons" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-                                                <button v-for="item in dreamRetrospectRewards" :key="item.id" type="button" class="main-story-btn" :class="{ active: !!dreamSelections[item.id] }" :aria-pressed="!!dreamSelections[item.id]" @click="dreamSelections[item.id] = !dreamSelections[item.id]">{{ item.name }} <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ item.crystal }}</button>
+                                                <button v-for="item in dreamRetrospectRewards" :key="item.id" type="button" class="main-story-btn mobile-btn-stack" :class="{ active: !!dreamSelections[item.id] }" :aria-pressed="!!dreamSelections[item.id]" @click="dreamSelections[item.id] = !dreamSelections[item.id]"><span class="btn-label">{{ item.name }}</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ item.crystal }}</span></button>
                                             </div>
                                         </div>
                                         <!-- 人格色谱 -->
@@ -7463,13 +7470,13 @@
                                             <div class="nightmare-score">
                                                 <h4 class="score-title">纹章解析</h4>
                                                 <div class="training-buttons">
-                                                    <button v-for="item in emblemRewards" :key="item.id" type="button" class="training-btn" :class="{ active: !!nightmareSelections[item.id] }" :aria-pressed="!!nightmareSelections[item.id]" @click="nightmareSelections[item.id] = !nightmareSelections[item.id]">{{ item.name }} <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ item.crystal }}</button>
+                                                    <button v-for="item in emblemRewards" :key="item.id" type="button" class="training-btn mobile-btn-stack" :class="{ active: !!nightmareSelections[item.id] }" :aria-pressed="!!nightmareSelections[item.id]" @click="nightmareSelections[item.id] = !nightmareSelections[item.id]"><span class="btn-label">{{ item.name }}</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ item.crystal }}</span></button>
                                                 </div>
                                             </div>
                                             <div class="nightmare-score">
                                                 <h4 class="score-title">奇物收录</h4>
                                                 <div class="training-buttons">
-                                                    <button v-for="item in artifactRewards" :key="item.id" type="button" class="training-btn" :class="{ active: !!nightmareSelections[item.id] }" :aria-pressed="!!nightmareSelections[item.id]" @click="nightmareSelections[item.id] = !nightmareSelections[item.id]">{{ item.name }} <img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ item.crystal }}</button>
+                                                    <button v-for="item in artifactRewards" :key="item.id" type="button" class="training-btn mobile-btn-stack" :class="{ active: !!nightmareSelections[item.id] }" :aria-pressed="!!nightmareSelections[item.id]" @click="nightmareSelections[item.id] = !nightmareSelections[item.id]"><span class="btn-label">{{ item.name }}</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶"> {{ item.crystal }}</span></button>
                                                 </div>
                                             </div>
                                         </div>
@@ -7479,17 +7486,13 @@
                                             <h3 class="sub-title">灰烬之潮-重塑</h3>
                                             <div class="training-buttons">
                                                 <button 
-                                                    class="training-btn" 
+                                                    class="training-btn mobile-btn-stack" 
                                                     :class="{ active: ashTide.ashApostle }"
-                                                    @click="toggleAshTide('ashApostle')">
-                                                    灰烬使徒<img :src="crystalIcon" class="resource-icon" alt="异方晶">180
-                                                </button>
+                                                    @click="toggleAshTide('ashApostle')"><span class="btn-label">灰烬使徒</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">180</span></button>
                                                 <button 
-                                                    class="training-btn" 
+                                                    class="training-btn mobile-btn-stack" 
                                                     :class="{ active: ashTide.disasterLocust }"
-                                                    @click="toggleAshTide('disasterLocust')">
-                                                    灾蝗使徒<img :src="crystalIcon" class="resource-icon" alt="异方晶">180
-                                                </button>
+                                                    @click="toggleAshTide('disasterLocust')"><span class="btn-label">灾蝗使徒</span><span class="btn-res"><img :src="crystalIcon" class="resource-icon" alt="异方晶">180</span></button>
                                             </div>
                                         </div>
                                     </div>
