@@ -6366,7 +6366,7 @@
         .gacha-calculator .item-value { color: var(--va-gold) !important; text-shadow: none !important; }
         .gacha-calculator .item-subtitle { color: var(--va-muted) !important; }
 
-        /* 通用选择按钮：main-story / ex / training / zero-mirror / crystal-supply / skin / palma 等 */
+        /* 通用选择按钮：攒抽计算器内所有同类选择按钮统一为一套 va2 风格 */
         .gacha-calculator .main-story-btn,
         .gacha-calculator .ex-btn,
         .gacha-calculator .training-btn,
@@ -6374,7 +6374,12 @@
         .gacha-calculator .crystal-supply-btn,
         .gacha-calculator .skin-btn,
         .gacha-calculator .palma-ruins-btn,
-        .gacha-calculator .memory-storm-btn {
+        .gacha-calculator .memory-storm-btn,
+        .gacha-calculator .pollution-nest-btn,
+        .gacha-calculator .cleanup-operation-btn,
+        .gacha-calculator .dispatch-btn,
+        .gacha-calculator .character-development-btn,
+        .gacha-calculator .inspection-period-btn {
             background: var(--va-surface-2) !important;
             border: 1px solid var(--va-border) !important;
             border-radius: 9px !important;
@@ -6389,7 +6394,12 @@
         .gacha-calculator .crystal-supply-btn:hover,
         .gacha-calculator .skin-btn:hover,
         .gacha-calculator .palma-ruins-btn:hover,
-        .gacha-calculator .memory-storm-btn:hover {
+        .gacha-calculator .memory-storm-btn:hover,
+        .gacha-calculator .pollution-nest-btn:hover,
+        .gacha-calculator .cleanup-operation-btn:hover,
+        .gacha-calculator .dispatch-btn:hover,
+        .gacha-calculator .character-development-btn:hover,
+        .gacha-calculator .inspection-period-btn:hover {
             border-color: var(--va-accent) !important;
             background: var(--va-surface-2) !important;
             color: var(--va-text) !important;
@@ -6398,7 +6408,15 @@
         .gacha-calculator .ex-btn.active,
         .gacha-calculator .training-btn.active,
         .gacha-calculator .zero-mirror-btn.active,
-        .gacha-calculator .crystal-supply-btn.active {
+        .gacha-calculator .crystal-supply-btn.active,
+        .gacha-calculator .skin-btn.active,
+        .gacha-calculator .palma-ruins-btn.active,
+        .gacha-calculator .memory-storm-btn.active,
+        .gacha-calculator .pollution-nest-btn.active,
+        .gacha-calculator .cleanup-operation-btn.active,
+        .gacha-calculator .dispatch-btn.active,
+        .gacha-calculator .character-development-btn.active,
+        .gacha-calculator .inspection-period-btn.active {
             background: var(--va-accent) !important;
             border-color: var(--va-accent) !important;
             color: #fff !important;
@@ -6725,8 +6743,6 @@
         .vt-value { grid-area: value; text-align: right; font-variant-numeric: tabular-nums; color: var(--va-gold); font-size: 12px; font-weight: 700; }
         .vt-value.vt-none { color: var(--va-muted); font-weight: 400; font-size: 11px; }
         .vt-basis { grid-area: basis; color: var(--va-muted); line-height: 1.45; font-size: 10px; }
-        .vt-anchor { border-color: var(--va-cyan); }
-        .vt-anchor .vt-name b { color: var(--va-cyan); }
         .vt-empty { grid-column: 1 / -1; text-align: center; padding: 24px; color: var(--va-muted); }
         .vt-note { font-size: 10px; color: var(--va-muted); margin: 8px 2px 0; line-height: 1.5; }
         @media (max-width: 1100px) {
@@ -10382,7 +10398,7 @@
                                         <span>物品</span><span>折合异方晶</span><span>折合依据</span>
                                     </div>
                                     <div v-for="(row, idx) in filteredValueTable" :key="row.name + idx"
-                                         class="vt-row" :class="{ 'vt-anchor': row.anchor }">
+                                         class="vt-row">
                                         <span class="vt-name">
                                             <span class="vt-icon">
                                                 <span class="vt-fallback">{{ row.name.charAt(0) }}</span>
