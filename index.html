@@ -6700,18 +6700,19 @@
         }
         .vt-search:focus { border-color: var(--va-cyan); }
         .vt-count { font-size: 11px; color: var(--va-muted); margin: 10px 2px 6px; }
-        .vt-table { border: 1px solid var(--va-border); border-radius: 10px; overflow: hidden; }
+        .vt-table {
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px; margin-top: 2px;
+        }
+        .vt-row.vt-thead { display: none; }
         .vt-row {
-            display: grid; grid-template-columns: 150px 110px minmax(0, 1fr);
-            gap: 10px; align-items: center; padding: 8px 12px; font-size: 11px;
-            border-bottom: 1px solid var(--va-border);
+            display: grid; grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas: "name value" "basis basis";
+            gap: 4px 8px; align-items: center; padding: 9px 12px; font-size: 11px;
+            border: 1px solid var(--va-border); border-radius: 8px;
+            background: var(--va-surface-2);
         }
-        .vt-row:last-child { border-bottom: 0; }
-        .vt-row:nth-child(even) { background: var(--va-surface-2); }
-        .vt-thead {
-            background: var(--va-surface-2); color: var(--va-muted); font-size: 10px;
-        }
-        .vt-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .vt-name { grid-area: name; display: flex; align-items: center; gap: 8px; min-width: 0; }
         .vt-name b { font-weight: 600; color: var(--va-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .vt-icon {
             width: 22px; height: 22px; flex: none; position: relative; border-radius: 5px;
@@ -6721,16 +6722,23 @@
         .vt-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
         .vt-fallback { font-size: 11px; color: var(--va-muted); }
         .vt-icon:not(.icon-missing) .vt-fallback { visibility: hidden; }
-        .vt-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--va-gold); font-size: 12px; font-weight: 700; }
+        .vt-value { grid-area: value; text-align: right; font-variant-numeric: tabular-nums; color: var(--va-gold); font-size: 12px; font-weight: 700; }
         .vt-value.vt-none { color: var(--va-muted); font-weight: 400; font-size: 11px; }
-        .vt-basis { color: var(--va-muted); line-height: 1.45; }
+        .vt-basis { grid-area: basis; color: var(--va-muted); line-height: 1.45; font-size: 10px; }
+        .vt-anchor { border-color: var(--va-cyan); }
         .vt-anchor .vt-name b { color: var(--va-cyan); }
-        .vt-empty { text-align: center; padding: 24px; color: var(--va-muted); }
+        .vt-empty { grid-column: 1 / -1; text-align: center; padding: 24px; color: var(--va-muted); }
         .vt-note { font-size: 10px; color: var(--va-muted); margin: 8px 2px 0; line-height: 1.5; }
+        @media (max-width: 1100px) {
+            .vt-table { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         @media (max-width: 768px) {
             .vt-head { flex-direction: column; align-items: flex-start; }
-            .vt-row { grid-template-columns: 110px 88px minmax(0, 1fr); gap: 6px; padding: 8px; }
-            .vt-basis { font-size: 10px; }
+            .vt-table { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+            .vt-row { padding: 7px 8px; gap: 3px 6px; }
+            .vt-icon { width: 18px; height: 18px; }
+            .vt-name { gap: 5px; }
+            .vt-basis { font-size: 9px; }
             .vt-search { width: 100%; }
         }
     </style>
@@ -10296,7 +10304,6 @@
                                     <span class="va-section-dot"></span>
                                     <b>{{ row.title }}</b>
                                     <small>{{ row.count }}</small>
-                                    <em v-if="row.past">以下礼包已结束或过期，仅供性价比参考</em>
                                 </div>
                                 <div v-else class="va-item"
                                      :class="{ expanded: expandedPackage === row.pkg.id, 'is-past': row.past }">
@@ -10388,7 +10395,7 @@
                                     </div>
                                     <div v-if="!filteredValueTable.length" class="vt-empty">没有匹配的物品</div>
                                 </div>
-                                <p class="vt-note">注：中间货币锚点不参与礼包计算，仅用于说明兑换链条；「无法衡量」表示缺少稳定的异方晶锚点。</p>
+                                <p class="vt-note">注：中间货币锚点不参与礼包计算，仅用于说明兑换链条。</p>
                             </div>
                         </section>
                     </div>
@@ -10520,76 +10527,69 @@
         // ===== 物品价值表：折合依据与分类（数值统一取自 GIFT_ITEM_VALUES）=====
         const GIFT_ITEM_BASIS = {
             '异方晶': '计价基准',
-            '璀璨晶源': '1:1 等价异方晶',
-            '体力': '40 异方晶 = 100 体力，每日可重复 → 1 体力 = 0.4',
-            '狄斯币': '30 体力 = 15000 狄斯币（即 12 异方晶）→ 0.0008',
-            '狂乱精粹': '30 体力 = 15000 狂乱精粹（即 12 异方晶）→ 0.0008',
-            '监察徽印': '100 监察徽印 = 100 体力（即 40 异方晶）→ 0.4',
-            '锈河调令': '50 监察徽印 = 1 锈河调令（50×0.4）= 20',
-            '记忆碎片': '秘盟币 25 → 2000 记忆碎片（0.4÷2000）= 0.0002；交叉验证：100 万 × 0.0002 = 200，等于指定狂级烙印',
-            '普级思感精粹': '源码晶片 25 → 1（0.6667×25）≈ 16.67',
-            '危级思感精粹': '源码晶片 50 → 1 ≈ 33.33',
-            '狂级思感精粹': '源码晶片 150 → 1 = 100',
-            '异色思感精粹': '取自选狂级思感精粹 = 100',
-            '普级魂识印记': '样本 400 → 1（每月限购 10，400×0.1）= 40；',
-            '危级魂识印记': '样本 500 → 1（每月限购 10，500×0.1）= 50；',
-            '狂级魂识印记': '样本 600 → 1（每月限购 10，600×0.1）= 60；',
-            '异色魂识印记': '取自选狂级魂石印记 = 60',
-            '技能模组Ⅰ': '秘盟币 5 → 1（5×0.016）= 0.08',
-            '技能模组Ⅱ': '模组链 ×3 = 0.24（秘盟币 15→1 同样为 0.24）',
-            '技能模组Ⅲ': '模组链 ×3 = 0.72（秘盟币 45→1 同样为 0.72）',
-            '技能模组Ⅳ': '模组链 ×3 = 2.16',
-            '核心重构碎片': '20 体力 = 6 核心 + 600 边界 → 0.67',
-            '边界重构碎片': '20 体力 = 6 核心 + 600 边界 → 0.0067',
-            '一阶源素补给箱': '30 体力 = 2 一阶源素 + 2 二阶源液 → 一阶 1.5',
-            '二阶源液补给箱': '源素链 3:1，二阶 = 一阶 ×3 = 4.5',
-            '三阶源质补给箱': '源素链 3:1，三阶 = 二阶 ×3 = 13.5',
-            '低阶材料补给箱': '秘盟币 10 → 1 低阶材料 = 0.16；材料链 3:1，取最低当量 0.1333 × 每箱 6 份 → 0.8',
-            '中阶材料补给箱': '材料链 ×3 = 2.4',
-            '高阶材料补给箱': '材料链 ×3 = 7.2',
-            '超阶材料补给箱': '材料链 ×3 = 21.6',
-            '内海遗物箱': '400 战勋 = 1 内海遗物箱（月限 8）= 400 × 0.2 = 80；战勋锚点来自 1000 战勋 = 1 狂级烙印（= 200）→ 0.2',
+            '璀璨晶源': '1:1 异方晶',
+            '体力': '1 体力 = 0.4',
+            '狄斯币': '1 狄斯币 = 0.0008',
+            '狂乱精粹': '1 狂乱精粹 = 0.0008',
+            '监察徽印': '1 徽印 = 0.4',
+            '锈河调令': '1 调令 = 20',
+            '记忆碎片': '1 碎片 = 0.0002',
+            '普级思感精粹': '1 普级 = 16.67',
+            '危级思感精粹': '1 危级 = 33.33',
+            '狂级思感精粹': '1 狂级 = 100',
+            '异色思感精粹': '同狂级 = 100',
+            '普级魂识印记': '1 普级印记 = 40',
+            '危级魂识印记': '1 危级印记 = 50',
+            '狂级魂识印记': '1 狂级印记 = 60',
+            '异色魂识印记': '同狂级 = 60',
+            '技能模组Ⅰ': '1 模组Ⅰ = 0.08',
+            '技能模组Ⅱ': '1 模组Ⅱ = 0.24',
+            '技能模组Ⅲ': '1 模组Ⅲ = 0.72',
+            '技能模组Ⅳ': '1 模组Ⅳ = 2.16',
+            '核心重构碎片': '1 核心 = 0.67',
+            '边界重构碎片': '1 边界 = 0.0067',
+            '一阶源素补给箱': '1 箱 = 1.5',
+            '二阶源液补给箱': '1 箱 = 4.5',
+            '三阶源质补给箱': '1 箱 = 13.5',
+            '低阶材料补给箱': '1 箱 = 0.8',
+            '中阶材料补给箱': '1 箱 = 2.4',
+            '高阶材料补给箱': '1 箱 = 7.2',
+            '超阶材料补给箱': '1 箱 = 21.6',
+            '内海遗物箱': '1 箱 = 80',
             '唱片': '商城直售 200',
             '表情包': '商城直售 50',
-            '狂级跃升指令': '角色直升 90 级材料折合',
-            '危级跃升指令': '角色直升 90 级材料折合',
-            '留影胶片': '商城直售 150 异方晶；监察徽印 250 → 1 = 100（更低且为周期限购），取 100',
-            '留影自选集': '等同 1 张留影胶片 → 100',
-            '名片': '无兑换路径，无法衡量',
-            '归亡溯返': '无法衡量',
-            '余烬显影': '无法衡量',
-            '狂级烙印': '监察徽印 500 → 指定狂级烙印（不限）= 200；与 100 万记忆碎片 × 0.0002 = 200 互相印证',
-            '危级烙印': '记忆碎片 20 万 → 危级烙印 = 40',
-            '狂级印记': '黄票 250 → 指定狂级枷锁（月限 1）= 5625；2 印记 = 1 枷锁 → 5625 / 2 = 2812.5',
-            '危级印记': '黄票 84 → 任意危级枷锁（月限 2）= 1890；2 印记 = 1 枷锁 → 1890 / 2 = 945',
-            '搜索令': '1 抽 = 180 异方晶',
-            '双轨搜索令': '等同搜索令 = 180（1 抽）',
-            '都市搜索令': '等同搜索令 = 180（1 抽）',
+            '狂级跃升指令': '材料合计 = 5127.96',
+            '危级跃升指令': '材料合计 = 4241.78',
+            '留影胶片': '1 胶片 = 100',
+            '留影自选集': '同 1 胶片 = 100',
+            '狂级烙印': '1 狂级烙印 = 200',
+            '危级烙印': '1 危级烙印 = 40',
+            '狂级印记': '1 狂级印记 = 2812.5',
+            '危级印记': '1 危级印记 = 945',
+            '搜索令': '1 抽 = 180',
+            '双轨搜索令': '1 抽 = 180',
+            '都市搜索令': '1 抽 = 180',
             '统合十连搜索令': '10 抽 = 1800',
-            '限定重塑搜索令': '等同搜索令 = 180（1 抽）',
-            '装束乐享券': '按用户给定口径：100 装束乐享券折合 100 异方晶，1 券 = 1',
-            '禁忌追猎档案': '自选狂级印记 2 个 = 2 × 2812.5 = 5625',
-            '广域心相灵粹': '折合1份兑换材料：高阶材料42×7.2=302.4 + 中阶20×2.4=48 + 超阶50×21.6=1080 + 普级思感精粹24×16.67=400.08 + 危级16×33.33=533.28 + 狂级18×100=1800 + 狄斯币382000×0.0008=305.6，合计4469.36',
-            '主题': '无兑换路径，无法衡量',
-            '背景': '无兑换路径，无法衡量',
-            '头像框': '无兑换路径，无法衡量',
-            '头像': '无兑换路径，无法衡量',
-            '动态头像': '无兑换路径，无法衡量',
-            '登录': '无兑换路径，无法衡量'
+            '限定重塑搜索令': '1 抽 = 180',
+            '装束乐享券': '1 券 = 1',
+            '禁忌追猎档案': '2 狂级印记 = 5625',
+            '广域心相灵粹': '材料合计 = 4469.36'
         };
         const GIFT_ITEM_GROUP = {
             '异方晶': '基准货币', '璀璨晶源': '基准货币', '体力': '基准货币',
-            '狄斯币': '基准货币', '狂乱精粹': '基准货币', '监察徽印': '基准货币',
+            '狄斯币': '基准货币', '狂乱精粹': '基准货币',
+            '监察徽印': '中间货币锚点',
             '搜索令': '抽卡票券', '双轨搜索令': '抽卡票券', '都市搜索令': '抽卡票券',
             '统合十连搜索令': '抽卡票券', '限定重塑搜索令': '抽卡票券',
-            '记忆碎片': '记忆与精粹', '普级思感精粹': '记忆与精粹', '危级思感精粹': '记忆与精粹',
-            '狂级思感精粹': '记忆与精粹', '异色思感精粹': '记忆与精粹',
+            '普级思感精粹': '思感精粹', '危级思感精粹': '思感精粹',
+            '狂级思感精粹': '思感精粹', '异色思感精粹': '思感精粹',
+            '核心重构碎片': '思感精粹', '边界重构碎片': '思感精粹',
             '普级魂识印记': '魂识印记', '危级魂识印记': '魂识印记', '狂级魂识印记': '魂识印记', '异色魂识印记': '魂识印记',
             '技能模组Ⅰ': '技能模组', '技能模组Ⅱ': '技能模组', '技能模组Ⅲ': '技能模组', '技能模组Ⅳ': '技能模组',
-            '核心重构碎片': '重构碎片', '边界重构碎片': '重构碎片',
-            '一阶源素补给箱': '补给箱', '二阶源液补给箱': '补给箱', '三阶源质补给箱': '补给箱',
-            '低阶材料补给箱': '补给箱', '中阶材料补给箱': '补给箱', '高阶材料补给箱': '补给箱', '超阶材料补给箱': '补给箱',
-            '内海遗物箱': '补给箱',
+            '一阶源素补给箱': '材料箱', '二阶源液补给箱': '材料箱', '三阶源质补给箱': '材料箱',
+            '低阶材料补给箱': '材料箱', '中阶材料补给箱': '材料箱', '高阶材料补给箱': '材料箱', '超阶材料补给箱': '材料箱',
+            '内海遗物箱': '材料箱',
+            '记忆碎片': '烙印与印记',
             '狂级烙印': '烙印与印记', '危级烙印': '烙印与印记', '狂级印记': '烙印与印记', '危级印记': '烙印与印记',
             '禁忌追猎档案': '烙印与印记',
             '留影胶片': '其他物品', '留影自选集': '其他物品', '唱片': '其他物品', '表情包': '其他物品',
@@ -10598,14 +10598,13 @@
         };
         // 中间货币锚点：不参与礼包计算，仅用于解释折合链条
         const GIFT_VALUE_ANCHORS = [
-            { name: '黄票', value: 22.5, basis: '8 黄票 = 180 异方晶（不限次数）→ 1 黄票 = 22.5' },
-            { name: '紫票', value: 1.2, basis: '150 紫票 = 180 异方晶（月限 5）→ 1 紫票 = 1.2' },
-            { name: '友情币', value: 0.9, basis: '200 友情币 = 180 异方晶（月限 3）→ 1 友情币 = 0.9' },
-            { name: '秘盟币', value: 0.016, basis: '2000 狄斯币 = 100 秘盟币（每天 3 次），取买入价 → 0.016；卖出价 80:1 存在套利闭环，弃用' },
-            { name: '样本', value: 0.1, basis: '150 监察徽印 = 600 样本 → 0.1' },
-            { name: '源码晶片', value: 0.6667, basis: '10 源码晶片 = 10 核心重构碎片 → ≈ 0.6667' },
-            { name: '红票', value: null, basis: '仅兑换终生限购枷锁，无稳定异方晶锚点 → 无法定价' },
-            { name: '战勋', value: 0.2, basis: '1000 战勋 = 1 商店指定狂级烙印（= 200 异方晶）→ 0.2' }
+            { name: '黄票', value: 22.5, basis: '1 黄票 = 22.5' },
+            { name: '紫票', value: 1.2, basis: '1 紫票 = 1.2' },
+            { name: '友情币', value: 0.9, basis: '1 友情币 = 0.9' },
+            { name: '秘盟币', value: 0.016, basis: '1 秘盟币 = 0.016' },
+            { name: '样本', value: 0.1, basis: '1 样本 = 0.1' },
+            { name: '源码晶片', value: 0.6667, basis: '1 源码晶片 ≈ 0.6667' },
+            { name: '战勋', value: 0.2, basis: '1 战勋 = 0.2' }
         ];
 
         const { createApp } = Vue;
@@ -11892,7 +11891,9 @@
                         if (v >= 0.01) return String(Math.round(v * 10000) / 10000);
                         return String(Math.round(v * 1000000) / 1000000);
                     };
-                    const main = Object.keys(GIFT_ITEM_VALUES).map(name => {
+                    const main = Object.keys(GIFT_ITEM_VALUES)
+                        .filter(name => GIFT_ITEM_VALUES[name] !== null && GIFT_ITEM_VALUES[name] !== undefined)
+                        .map(name => {
                         const value = GIFT_ITEM_VALUES[name];
                         return {
                             name: name,
