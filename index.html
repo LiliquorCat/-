@@ -9737,30 +9737,36 @@
                                             </div>
                                             </template>
 
-                                            <!-- 三体运动Ⅰ~Ⅵ（原追迹秘藏） -->
-                                            <template v-for="(pkg, index) in traceTreasures" :key="pkg.id">
-                                            <div v-if="!isPackageExpired(pkg)"
+                                            <!-- 三体运动Ⅰ~Ⅵ（原追迹秘藏）/ 智子工程Ⅴ~Ⅵ（需对应三体运动开启才显示，限购1次） -->
+                                            <template v-for="entry in orderedTraceTreasures" :key="entry.pkg.id">
+                                            <div v-if="!isPackageExpired(entry.pkg) && traceTreasureVisible(entry.pkg)"
                                                 class="crystal-supply-btn-wrapper" style="margin-bottom: 10px;">
                                                 <div style="display: flex; align-items: center; gap: 8px; max-width: 100%; box-sizing: border-box;">
                                                     <button 
                                                         class="training-btn crystal-supply-btn" 
-                                                        :class="{ active: pkg.active }"
-                                                        @click="toggleTraceTreasure(index)"
+                                                        :class="{ active: entry.pkg.active }"
+                                                        @click="toggleTraceTreasure(entry.index)"
                                                         style="display: flex; gap: 15px; align-items: center; padding: 12px 8px; flex: 1; min-width: 0;">
                                                         <div class="crystal-supply-left" style="display: flex; align-items: center; min-width: 50px;justify-content: flex-start;">
                                                             <span class="price-tag" style="background: #8B0000; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: bold; white-space: nowrap;">
-                                                                {{ (pkg.price / pkg.limitedCoupons).toFixed(2) }}
+                                                                {{ (entry.pkg.price / (entry.pkg.limitedCoupons || entry.pkg.tickets)).toFixed(2) }}
                                                             </span>
                                                         </div>
                                                         <div class="crystal-supply-right" style="display: flex; align-items: center; min-width: 0; gap: 8px;flex: 1; justify-content: flex-start;">
-                                                            <span style="font-weight: bold; white-space: nowrap;">{{ pkg.name }}</span>
-                                                            <img :src="limitedCouponIcon" class="resource-icon" alt="限定券">
-                                                            <span style="font-weight: bold; white-space: nowrap;">{{ pkg.limitedCoupons }}</span>
-                                                            <span style="font-size: 12px; color: #666; white-space: nowrap;">剩余{{ packageRemainingDays(pkg) }}天</span>
+                                                            <span style="font-weight: bold; white-space: nowrap;">{{ entry.pkg.name }}</span>
+                                                            <template v-if="entry.pkg.limitedCoupons">
+                                                                <img :src="limitedCouponIcon" class="resource-icon" alt="限定券">
+                                                                <span style="font-weight: bold; white-space: nowrap;">{{ entry.pkg.limitedCoupons }}</span>
+                                                            </template>
+                                                            <template v-if="entry.pkg.tickets">
+                                                                <img :src="ticketIcon" class="resource-icon" alt="搜索令">
+                                                                <span style="font-weight: bold; white-space: nowrap;">{{ entry.pkg.tickets }}</span>
+                                                            </template>
+                                                            <span style="font-size: 12px; color: #666; white-space: nowrap;">剩余{{ packageRemainingDays(entry.pkg) }}天</span>
                                                         </div>
                                                     </button>
                                                     <div style="display: flex; align-items: center; min-width: 60px; flex-shrink: 0; height: 100%;">
-                                                        <div style="text-align: center; font-size: 12px; color: #666; white-space: nowrap;">￥{{ pkg.price }}</div>
+                                                        <div style="text-align: center; font-size: 12px; color: #666; white-space: nowrap;">￥{{ entry.pkg.price }}</div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -10515,17 +10521,19 @@
             '名片': null,
             '归亡溯返': null,
             '余烬显影': null,
-            '主题': null,
-            '背景': null,
+            '主题UI': null,
+            '室外背景': null,
             '头像框': null,
             '头像': null,
             '动态头像': null,
-            '登录': null,
+            '登录动画': null,
             // 烙印与印记（本次新增，按最低稳定价口径）
             '狂级烙印': 200,
             '危级烙印': 40,
             '狂级印记': 2812.5,
             '危级印记': 945,
+            // 监察密令专属皮肤（高级/深度）：按约 1500 监察徽印折算（1500 × 0.4 = 600）
+            '密令皮肤': 600,
         };
         const GIFT_PULLS = {
             '异方晶': 'crystal', '璀璨晶源': 'crystal',
@@ -10538,7 +10546,8 @@
             '装束乐享券': 'icons/100装束乐享券.png',
             '禁忌追猎档案': 'icons/自选狂级.png',
             '动态头像': 'icons/头像.png',
-            '头像': 'icons/头像.png'
+            '头像': 'icons/头像.png',
+            '密令皮肤': 'icons/密令皮肤.png'
         };
         // ===== 物品价值表：折合依据与分类（数值统一取自 GIFT_ITEM_VALUES）=====
         const GIFT_ITEM_BASIS = {
@@ -10587,9 +10596,10 @@
             '都市搜索令': '1 抽 = 180',
             '统合十连搜索令': '10 抽 = 1800',
             '限定重塑搜索令': '1 抽 = 180',
-            '装束乐享券': '1 券 = 1',
+            '装束乐享券': '抵扣 100 璀璨晶源',
             '禁忌追猎档案': '2 狂级印记 = 5625',
-            '广域心相灵粹': '材料合计 = 4469.36'
+            '广域心相灵粹': '材料合计 = 4469.36',
+            '密令皮肤': '约 1500 监察徽印 × 0.4 = 600'
         };
         const GIFT_ITEM_GROUP = {
             '异方晶': '基准货币', '璀璨晶源': '基准货币', '体力': '基准货币',
@@ -10610,7 +10620,8 @@
             '禁忌追猎档案': '烙印与印记',
             '留影胶片': '其他物品', '留影自选集': '其他物品', '唱片': '其他物品', '表情包': '其他物品',
             '装束乐享券': '其他物品',
-            '狂级跃升指令': '其他物品', '危级跃升指令': '其他物品', '名片': '其他物品'
+            '狂级跃升指令': '其他物品', '危级跃升指令': '其他物品', '名片': '其他物品',
+            '密令皮肤': '其他物品'
         };
         // 中间货币锚点：不参与礼包计算，仅用于解释折合链条
         const GIFT_VALUE_ANCHORS = [
@@ -10717,6 +10728,16 @@
                             { name: '限定重塑搜索令', quantity: 2 },
                             { name: '都市搜索令', quantity: 2 }
                           ] },
+                        // 尘封遗录Ⅱ（过期，往期礼包参考；图片沿用尘封遗录Ⅰ）
+                        { id: 'sealed-record-2', name: '尘封遗录Ⅱ', price: 58, category: '抽卡',
+                          version: '恩慈余光', packTag: '追踪特典',
+                          image: 'icons/尘封遗录Ⅰ.png',
+                          items: [
+                            { name: '搜索令', quantity: 3 },
+                            { name: '双轨搜索令', quantity: 3 },
+                            { name: '限定重塑搜索令', quantity: 3 },
+                            { name: '都市搜索令', quantity: 3 }
+                          ] },
                         { id: 'special-gift-1', name: '特选馈礼Ⅰ', price: 68, category: '抽卡',
                           version: '恩慈余光', packTag: '追踪特典',
                           image: 'icons/特选馈礼组合特供Ⅰ.png',
@@ -10798,6 +10819,15 @@
                         { id: 'trace-treasure-6', name: '追迹秘藏Ⅵ', price: 648, category: '抽卡',
                           version: '恩慈余光', packTag: '追踪特典',
                           items: [ { name: '双轨搜索令', quantity: 100 } ] },
+                        // 异象索引Ⅳ/Ⅵ（过期，往期礼包参考；图片沿用追迹秘藏Ⅴ/Ⅵ）
+                        { id: 'anomaly-index-4', name: '异象索引Ⅳ', price: 328, category: '抽卡',
+                          version: '恩慈余光', packTag: '追踪特典',
+                          image: 'icons/追迹秘藏Ⅴ.png',
+                          items: [ { name: '搜索令', quantity: 40 }, { name: '狂乱精粹', quantity: 250000 }, { name: '狄斯币', quantity: 250000 }, { name: '超阶材料补给箱', quantity: 15 }, { name: '技能模组Ⅳ', quantity: 15 } ] },
+                        { id: 'anomaly-index-6', name: '异象索引Ⅵ', price: 648, category: '抽卡',
+                          version: '恩慈余光', packTag: '追踪特典',
+                          image: 'icons/追迹秘藏Ⅵ.png',
+                          items: [ { name: '搜索令', quantity: 80 }, { name: '狂乱精粹', quantity: 400000 }, { name: '狄斯币', quantity: 400000 }, { name: '超阶材料补给箱', quantity: 25 }, { name: '技能模组Ⅳ', quantity: 25 } ] },
                         { id: 'limited-remodel-1', name: '限定重塑补给Ⅰ', price: 68, category: '抽卡',
                           version: '恩慈余光', packTag: '追踪特典',
                           image: 'icons/限定重溯补给Ⅰ.png',
@@ -10950,13 +10980,23 @@
                         { id: '三体运动Ⅵ', name: '三体运动Ⅵ', price: 648, category: '抽卡', onSale: true,
                           version: '三体联动', packTag: '追踪特典',
                           items: [ { name: '双轨搜索令', quantity: 100 } ] },
+                        // 智子工程Ⅴ（图片沿用三体运动Ⅴ）
+                        { id: '智子工程Ⅴ', name: '智子工程Ⅴ', price: 328, category: '抽卡', onSale: true,
+                          version: '三体联动', packTag: '追踪特典',
+                          image: 'icons/三体运动Ⅴ.png',
+                          items: [ { name: '搜索令', quantity: 40 }, { name: '狂乱精粹', quantity: 250000 }, { name: '狄斯币', quantity: 250000 }, { name: '超阶材料补给箱', quantity: 15 }, { name: '技能模组Ⅳ', quantity: 15 } ] },
+                        // 智子工程Ⅵ（图片沿用三体运动Ⅵ）
+                        { id: '智子工程Ⅵ', name: '智子工程Ⅵ', price: 648, category: '抽卡', onSale: true,
+                          version: '三体联动', packTag: '追踪特典',
+                          image: 'icons/三体运动Ⅵ.png',
+                          items: [ { name: '搜索令', quantity: 80 }, { name: '狂乱精粹', quantity: 400000 }, { name: '狄斯币', quantity: 400000 }, { name: '超阶材料补给箱', quantity: 25 }, { name: '技能模组Ⅳ', quantity: 25 } ] },
                         // 文明遗珍
                         { id: '文明遗珍', name: '文明遗珍', price: 98, category: '外观', onSale: true,
                           version: '三体联动', packTag: '风尚典藏',
                           items: [
                             { name: '搜索令', quantity: 8 },
-                            { name: '主题', quantity: 1 },
-                            { name: '背景', quantity: 1 },
+                            { name: '主题UI', quantity: 1 },
+                            { name: '室外背景', quantity: 1 },
                             { name: '唱片', quantity: 1 }
                           ] },
                         // 天外邀约
@@ -11166,6 +11206,54 @@
                             { name: '狂级魂识印记', quantity: 10 },
                             { name: '狂级烙印', quantity: 2 }
                           ] },
+                        // 深度监察密令（在售，归属所有版本，管理局特供；封面暂用黑钥贵宾）
+                        { id: '深度监察密令', name: '深度监察密令', price: 128, category: '抽卡', onSale: true,
+                          image: 'icons/黑钥贵宾.png',
+                          allVersions: true, packTag: '管理局特供',
+                          items: [
+                            { name: '搜索令', quantity: 6 },
+                            { name: '异方晶', quantity: 880 },
+                            { name: '危级魂识印记', quantity: 10 },
+                            { name: '中阶材料补给箱', quantity: 36 },
+                            { name: '高阶材料补给箱', quantity: 28 },
+                            { name: '超阶材料补给箱', quantity: 20 },
+                            { name: '技能模组Ⅱ', quantity: 36 },
+                            { name: '技能模组Ⅲ', quantity: 28 },
+                            { name: '技能模组Ⅳ', quantity: 20 },
+                            { name: '狂乱精粹', quantity: 750000 },
+                            { name: '狄斯币', quantity: 750000 },
+                            { name: '监察徽印', quantity: 1960 },
+                            { name: '核心重构碎片', quantity: 378 },
+                            { name: '狂级魂识印记', quantity: 10 },
+                            { name: '狂级思感精粹', quantity: 6 },
+                            { name: '头像框', quantity: 1 },
+                            { name: '体力', quantity: 500 },
+                            { name: '唱片', quantity: 1 },
+                            { name: '表情包', quantity: 6 },
+                            { name: '密令皮肤', quantity: 1 }
+                          ] },
+                        // 高级监察密令（在售，归属所有版本，管理局特供；封面暂用黑钥贵宾）
+                        { id: '高级监察密令', name: '高级监察密令', price: 68, category: '抽卡', onSale: true,
+                          image: 'icons/黑钥贵宾.png',
+                          allVersions: true, packTag: '管理局特供',
+                          items: [
+                            { name: '搜索令', quantity: 6 },
+                            { name: '异方晶', quantity: 880 },
+                            { name: '危级魂识印记', quantity: 10 },
+                            { name: '中阶材料补给箱', quantity: 36 },
+                            { name: '高阶材料补给箱', quantity: 28 },
+                            { name: '超阶材料补给箱', quantity: 20 },
+                            { name: '技能模组Ⅱ', quantity: 36 },
+                            { name: '技能模组Ⅲ', quantity: 28 },
+                            { name: '技能模组Ⅳ', quantity: 20 },
+                            { name: '狂乱精粹', quantity: 750000 },
+                            { name: '狄斯币', quantity: 750000 },
+                            { name: '监察徽印', quantity: 1220 },
+                            { name: '核心重构碎片', quantity: 378 },
+                            { name: '唱片', quantity: 1 },
+                            { name: '表情包', quantity: 6 },
+                            { name: '密令皮肤', quantity: 1 }
+                          ] },
                         // 印痕择录
                         { id: '印痕择录', name: '印痕择录', price: 45, category: '养成',
                           version: '恩慈余光', packTag: '管理局特供',
@@ -11186,11 +11274,11 @@
                         // 启示初临
                         { id: '启示初临', name: '启示初临', price: 58, category: '外观',
                           version: '恩慈余光', packTag: '风尚典藏',
-                          items: [ { name: '搜索令', quantity: 5 }, { name: '登录', quantity: 1 } ] },
+                          items: [ { name: '搜索令', quantity: 5 }, { name: '登录动画', quantity: 1 } ] },
                         // 显现之境
                         { id: '显现之境', name: '显现之境', price: 58, category: '外观',
                           version: '恩慈余光', packTag: '风尚典藏',
-                          items: [ { name: '搜索令', quantity: 5 }, { name: '主题', quantity: 1 } ] },
+                          items: [ { name: '搜索令', quantity: 5 }, { name: '主题UI', quantity: 1 } ] },
                         // 重构越界补给
                         { id: '重构越界补给', name: '重构越界补给', price: 198, category: '养成',
                           version: '恩慈余光', packTag: '养成补给',
@@ -11799,7 +11887,10 @@
                         { id: 'trace-treasure-3', name: '三体运动Ⅲ', active: savedData?.traceTreasureActive?.[2] || false, price: 98, limitedCoupons: 15, expiryDate: '2027-01-04' },
                         { id: 'trace-treasure-4', name: '三体运动Ⅳ', active: savedData?.traceTreasureActive?.[3] || false, price: 198, limitedCoupons: 30, expiryDate: '2027-01-04' },
                         { id: 'trace-treasure-5', name: '三体运动Ⅴ', active: savedData?.traceTreasureActive?.[4] || false, price: 328, limitedCoupons: 50, expiryDate: '2027-01-04' },
-                        { id: 'trace-treasure-6', name: '三体运动Ⅵ', active: savedData?.traceTreasureActive?.[5] || false, price: 648, limitedCoupons: 100, expiryDate: '2027-01-04' }
+                        { id: 'trace-treasure-6', name: '三体运动Ⅵ', active: savedData?.traceTreasureActive?.[5] || false, price: 648, limitedCoupons: 100, expiryDate: '2027-01-04' },
+                        // 智子工程Ⅴ/Ⅵ：限购1次，仅当对应三体运动Ⅴ/Ⅵ开启时显示并计入
+                        { id: 'sophon-project-5', name: '智子工程Ⅴ', active: savedData?.traceTreasureActive?.[6] || false, price: 328, tickets: 40, parentId: 'trace-treasure-5', expiryDate: '2027-01-04' },
+                        { id: 'sophon-project-6', name: '智子工程Ⅵ', active: savedData?.traceTreasureActive?.[7] || false, price: 648, tickets: 80, parentId: 'trace-treasure-6', expiryDate: '2027-01-04' }
                     ],
                     // 风尚典藏：启示初临/显现之镜 + 新增5个礼包（限购1次）
                     fashionCollectionPackages: [
@@ -12171,6 +12262,7 @@
                         this.sealedRecordTotalTickets +                       // 追踪特典 - 尘封遗录搜索令
                         this.specialGiftTotalTickets +                        // 追踪特典 - 特选馈礼搜索令
                         this.ashTideTotalTickets +                            // 追踪特典 - 灰潮追缉物资包搜索令
+                        this.traceTreasureTotalTickets +                      // 追踪特典 - 智子工程Ⅴ/Ⅵ搜索令（需对应三体运动开启）
                         this.fashionCollectionTotalTickets +                   // 风尚典藏 - 启示初临/显现之镜搜索令
                         this.reconstructionSupplyTotalTickets +               // 养成补给 - 重构越界补给搜索令
                         this.compoundSupplyTotalTickets +                      // 养成补给 - 复合跃升补给搜索令
@@ -12348,6 +12440,7 @@
                         this.sealedRecordTotalTickets +                                              // 追踪特典 - 尘封遗录搜索令
                         this.specialGiftTotalTickets +                                               // 追踪特典 - 特选馈礼搜索令
                         this.ashTideTotalTickets +                                                   // 追踪特典 - 灰潮追缉物资包搜索令
+                        this.traceTreasureTotalTickets +                                             // 追踪特典 - 智子工程Ⅴ/Ⅵ搜索令（需对应三体运动开启）
                         this.fashionCollectionTotalTickets +                                         // 风尚典藏 - 启示初临/显现之镜搜索令
                         this.reconstructionSupplyTotalTickets +                                      // 养成补给 - 重构越界补给搜索令
                         this.compoundSupplyTotalTickets +                                            // 养成补给 - 复合跃升补给搜索令
@@ -13682,14 +13775,31 @@
                         total + (this.isPackageExpired(pkg) ? 0 : pkg.price * (pkg.count || 0)), 0);
                 },
 
-                // === 追迹秘藏Ⅰ~Ⅵ ===
+                // === 追迹秘藏Ⅰ~Ⅵ / 智子工程Ⅴ~Ⅵ ===
+                // 展示顺序：父礼包后紧跟其子礼包；保留原数组 index 供 toggle 使用，避免存档下标错位
+                orderedTraceTreasures() {
+                    const ordered = [];
+                    this.traceTreasures.forEach((pkg, index) => {
+                        if (pkg.parentId) return; // 子礼包在父礼包后插入
+                        ordered.push({ pkg, index });
+                        this.traceTreasures.forEach((child, childIndex) => {
+                            if (child.parentId === pkg.id) ordered.push({ pkg: child, index: childIndex });
+                        });
+                    });
+                    return ordered;
+                },
                 traceTreasureTotalCost() {
                     return this.traceTreasures.reduce((total, pkg) =>
-                        total + (pkg.active && !this.isPackageExpired(pkg) ? pkg.price : 0), 0);
+                        total + (pkg.active && this.traceTreasureVisible(pkg) && !this.isPackageExpired(pkg) ? pkg.price : 0), 0);
                 },
                 traceTreasureTotalLimitedCoupons() {
                     return this.traceTreasures.reduce((total, pkg) =>
-                        total + (pkg.active && !this.isPackageExpired(pkg) ? pkg.limitedCoupons : 0), 0);
+                        total + (pkg.active && this.traceTreasureVisible(pkg) && !this.isPackageExpired(pkg) ? (pkg.limitedCoupons || 0) : 0), 0);
+                },
+                // 智子工程Ⅴ/Ⅵ 内含搜索令，计入逻辑与三体运动Ⅴ/Ⅵ 一致（开启且父礼包开启才计入）
+                traceTreasureTotalTickets() {
+                    return this.traceTreasures.reduce((total, pkg) =>
+                        total + (pkg.active && this.traceTreasureVisible(pkg) && !this.isPackageExpired(pkg) ? (pkg.tickets || 0) : 0), 0);
                 },
 
                 // === 风尚典藏（启示初临 / 显现之镜，限购1次）===
@@ -16364,10 +16474,22 @@
                     if (pkg.count === null || pkg.count === '') pkg.count = 0;
                 },
 
-                // === 追迹秘藏Ⅰ~Ⅵ ===
+                // === 追迹秘藏Ⅰ~Ⅵ / 智子工程Ⅴ~Ⅵ ===
+                // 智子工程仅在其父级三体运动开启时显示；关闭父级时子级自动关闭，避免残留计数
+                traceTreasureVisible(pkg) {
+                    if (!pkg.parentId) return true;
+                    const parent = this.traceTreasures.find(p => p.id === pkg.parentId);
+                    return !!(parent && parent.active);
+                },
                 toggleTraceTreasure(index) {
                     const pkg = this.traceTreasures[index];
                     pkg.active = !pkg.active;
+                    if (!pkg.active) {
+                        // 关闭父级时同步关闭其智子工程子礼包
+                        this.traceTreasures.forEach(child => {
+                            if (child.parentId === pkg.id) child.active = false;
+                        });
+                    }
                     this.$nextTick(() => {
                         if (this.sections.pullSummary) this.updatePieChart();
                     });
