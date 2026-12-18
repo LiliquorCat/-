@@ -87,25 +87,25 @@
     </script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimum-scale=1.0, viewport-fit=cover">
-    <title>海拉的钱包</title>
+    <title>海拉的零花钱</title>
     <!-- Open Graph 元标签 - 用于QQ分享显示 -->
-    <meta property="og:title" content="海拉的钱包">
-    <meta property="og:description" content="无期迷途攒抽计算器&礼包性价比">
+    <meta property="og:title" content="海拉的零花钱">
+    <meta property="og:description" content="无期迷途攒抽计算器、礼包性价比与局长XP报告">
     <meta property="og:url" content="https://phi-khaki.vercel.app">
     <meta property="og:type" content="website">
     
     <!-- 针对 QQ 的额外标签 -->
-    <meta itemprop="name" content="海拉的钱包">
-    <meta itemprop="description" content="无期迷途攒抽计算器&礼包性价比">
+    <meta itemprop="name" content="海拉的零花钱">
+    <meta itemprop="description" content="无期迷途攒抽计算器、礼包性价比与局长XP报告">
     
     <!-- Twitter 卡片 -->
-    <meta name="twitter:title" content="海拉的钱包">
-    <meta name="twitter:description" content="无期迷途攒抽计算器&礼包性价比">
+    <meta name="twitter:title" content="海拉的零花钱">
+    <meta name="twitter:description" content="无期迷途攒抽计算器、礼包性价比与局长XP报告">
     <script src="vue.global.prod.js"></script>
     
     <script>
-    // 应用版本号（与热更新 version.json 的 versionCode 对应：16 → 1.16）
-    const APP_VERSION = '1.16';
+    // 应用版本号（与热更新 version.json 的 versionCode 对应：20 → 1.20）
+    const APP_VERSION = '1.20';
 
     // 导出图片专用的内嵌图标（缩略图 base64，用于手绘导出图）
     const EXPORT_ICON_DATA = {
@@ -330,6 +330,24 @@
         /* 主要内容容器 */
         .main-container {
             width: 100%;
+        }
+
+        /* XP 偏好报告嵌入页：铺满主内容区，iframe 独立滚动 */
+        .xp-embed-page {
+            width: 100%;
+            /* 顶栏是 fixed，真实高度由脚本写入 --xp-menu-h；这里向上抵消 page-wrapper 预留的 70px，
+               让 iframe 恰好贴在顶栏下沿，避免中间露出主应用的红色网格背景。 */
+            margin: calc(var(--xp-menu-h, 61px) - 70px) 0 0;
+            height: calc(100vh - var(--xp-menu-h, 61px));
+            height: calc(100dvh - var(--xp-menu-h, 61px));
+            padding: 0;
+        }
+        .xp-frame {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #12080b;
         }
 
         /* 页面内容区域 */
@@ -4330,7 +4348,10 @@
                 text-align: center;
                 flex: 1;
             }
-            
+
+            /* --xp-menu-h 由脚本按顶栏真实高度写入；这里给 :root 一个 56px 兜底，避免脚本前出现空隙 */
+            :root { --xp-menu-h: 56px; }
+
             .menu-right {
                 gap: 10px;
             }
@@ -4349,14 +4370,15 @@
                 background: transparent;
             }
             
+            /* 移动端改为块级布局：grid 单列时 sticky 元素的包含块只有它自己那一行，
+               总计模块会在滑到底时脱开；改成 block 后包含块覆盖整页，总计模块始终吸顶。 */
             .calculator-layout {
-                grid-template-columns: 1fr;
-                gap: 15px;
+                display: block;
             }
-            
+
             .sticky-panel {
                 position: sticky;
-                top: 70px; /* 移动端也增加顶部距离 */
+                top: var(--xp-menu-h, 56px); /* 贴合固定顶栏下沿，不露出网格背景 */
                 z-index: 100;
                 background: #2a2a2a;
                 border-radius: 8px;
@@ -6769,7 +6791,7 @@
                 <button class="menu-toggle-btn" @click="toggleSideMenu" :class="{ active: showSideMenu }">
                     ☰
                 </button>
-                <div class="menu-title"><img :src="hlIcon" class="resource-icon" alt="海拉">海拉的钱包</div>
+                <div class="menu-title"><img :src="hlIcon" class="resource-icon" alt="海拉">海拉的零花钱</div>
                 <div class="menu-right">
                     <button class="menu-btn theme-toggle" @click="toggleTheme" :title="isDarkMode ? '切换到白天模式' : '切换到夜晚模式'">
                         {{ isDarkMode ? '🌙' : '☀️' }}
@@ -6807,6 +6829,12 @@
                                     </svg>
                                     <span>礼包性价比</span>
                                 </button>
+                                <button class="nav-item" @click="switchPage('xpReport')" :class="{ active: currentPage === 'xpReport' }">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 3l2.4 5.3 5.6.7-4.1 3.9 1.1 5.6L12 15.7 7 18.5l1.1-5.6L4 9l5.6-.7L12 3z"/>
+                                    </svg>
+                                    <span>局长XP报告</span>
+                                </button>
                             </div>
                         </div>
 
@@ -6842,16 +6870,21 @@
             
             <!-- 主要内容区域 -->
             <div class="main-container">            
+                <!-- XP 偏好报告（独立子应用，iframe 嵌入以隔离样式） -->
+                <div v-if="currentPage === 'xpReport'" class="xp-embed-page">
+                    <iframe class="xp-frame" src="xp/index.html" title="XP 偏好报告" referrerpolicy="no-referrer"></iframe>
+                </div>
+
                 <!-- 网页说明页面 -->
                 <div v-if="currentPage === 'webInfo'" class="info-page">
                     <div class="va2 info-v2">
                         <header class="va-hero">
                             <div>
                                 <h1>网页说明</h1>
-                                <p>科学规划抽卡资源，把每一份资源都用在刀刃上</p>
+                                <p>科学规划抽卡资源，也记录局长对禁闭者的偏好</p>
                             </div>
                             <div class="va-stats">
-                                <div class="va-stat">功能板块<b>8</b></div>
+                                <div class="va-stat">功能板块<b>9</b></div>
                                 <div class="va-stat">当前版本<b>{{ APP_VERSION }}</b></div>
                             </div>
                         </header>
@@ -6871,6 +6904,7 @@
                                 <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 6V4h10v2"/></svg></div><div><b>氪金资源</b><span>各种付费抽卡资源计算</span></div></div>
                                 <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h9"/><path d="M9 13h9"/><path d="M9 17h6"/><path d="M3 6v14"/></svg></div><div><b>其他资源</b><span>前瞻兑换码、版本更新补偿等</span></div></div>
                                 <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg></div><div><b>礼包性价比</b><span>礼包的抽卡性价比、综合性价比对比</span></div></div>
+                                <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.3 5.6.7-4.1 3.9 1.1 5.6L12 15.7 7 18.5l1.1-5.6L4 9l5.6-.7L12 3z"/></svg></div><div><b>局长XP报告</b><span>按稀有度、职业、阵营等维度观察偏好，生成局长专属档案</span></div></div>
                                 <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div><div><b>导出图片</b><span>将结果导出为图片，直接保存到相册</span></div></div>
                             </div>
                         </section>
@@ -6880,10 +6914,11 @@
                             <ul class="info-notes">
                                 <li>部分活动资源为<strong class="info-em">估算值</strong>，实际以游戏内为准</li>
                                 <li>数据会<strong class="info-em">自动保存</strong>在本地中</li>
+                                <li><strong class="info-em">局长XP报告</strong>为侧边栏独立页面，偏好结果只保存在本机浏览器</li>
                             </ul>
                         </section>
 
-                        <footer class="info-footer">祝局长十连三金！</footer>
+                        <footer class="info-footer">祝局长十连十金！</footer>
                     </div>
                 </div>
 
@@ -6910,7 +6945,7 @@
 
                         <section class="info-panel">
                             <div class="info-panel-head"><span class="va-section-dot"></span><b>当前版本</b></div>
-                            <p class="info-lead">当前版本 <strong class="info-em">{{ APP_VERSION }}</strong>，如需更新请重新下载最新版。</p>
+                            <p class="info-lead">当前版本 <strong class="info-em">{{ APP_VERSION }}</strong>，如需更新，最新安装包已同步至上方 <strong class="info-em">QQ交流群（1049297956）</strong>，入群即可获取。</p>
                         </section>
 
                         <footer class="info-footer">感谢局长的使用与支持！</footer>
@@ -14602,7 +14637,17 @@
                     this.$nextTick(() => {
                         document.body.classList.remove('light-mode', 'dark-mode');
                         document.body.classList.add(this.isDarkMode ? 'dark-mode' : 'light-mode');
+                        this._pushThemeToXp();
                     });
+                },
+
+                // 把当前明暗主题推送给 XP iframe（XP 子应用据此切换浅色/深色皮肤）
+                _pushThemeToXp() {
+                    const f = document.querySelector('.xp-frame');
+                    const w = f && f.contentWindow;
+                    if (w) {
+                        try { w.postMessage({ type: 'xp-theme', light: !this.isDarkMode }, '*'); } catch (e) {}
+                    }
                 },
 
                 // 顶部菜单栏方法
@@ -14682,11 +14727,40 @@
 
                 // 供原生调用：图片保存到相册结果回调
                 onImageSavedToGallery(success) {
+                    // XP 子页发起的保存：结果回执给 iframe，由子页弹提示（父层提示会被 iframe 盖住）
+                    if (this._xpSavePending) {
+                        this._xpSavePending = false;
+                        this._replyXpSave(!!success);
+                        return;
+                    }
                     if (success) {
                         this.showExportToast('已保存到相册', 'success');
                     } else {
                         this.showExportToast('保存失败，请重试', 'error');
                     }
+                },
+
+                // XP 子页「带走档案」：复用攒抽计算器的原生保存通道
+                saveXpImageToGallery(dataUrl) {
+                    if (!this.isInApp()) {
+                        this._replyXpSave(false);
+                        return;
+                    }
+                    this._xpSavePending = true;
+                    try {
+                        window.HailaBridge.saveImageToGallery(dataUrl);
+                    } catch (e) {
+                        this._xpSavePending = false;
+                        this._replyXpSave(false);
+                    }
+                },
+
+                // 把 XP 保存结果回执给来源 iframe
+                _replyXpSave(ok) {
+                    try {
+                        if (this._xpSaveSource) this._xpSaveSource.postMessage({ type: 'xp-save-result', ok: !!ok }, '*');
+                    } catch (e) {}
+                    this._xpSaveSource = null;
                 },
 
                 // 加载内嵌图标为 Image
@@ -16541,6 +16615,42 @@
 
             },
             mounted() {
+                // 顶栏是 fixed，实测高度随断点/字号变化（桌面约 61px、窄屏约 56px）。
+                // 把真实高度写进 --xp-menu-h，让 XP iframe 恰好贴在顶栏下沿，不露出主应用的网格背景。
+                this._syncMenuHeight = () => {
+                    const bar = document.querySelector('.top-menu-bar');
+                    if (!bar) return;
+                    const h = Math.round(bar.getBoundingClientRect().height);
+                    document.documentElement.style.setProperty('--xp-menu-h', h + 'px');
+                };
+                this._syncMenuHeight();
+                window.addEventListener('resize', this._syncMenuHeight);
+                window.addEventListener('load', this._syncMenuHeight);
+                // 字体加载/首屏渲染后顶栏高度可能变化，监听其尺寸持续校正，避免留下网格缝隙
+                if (window.ResizeObserver) {
+                    const bar = document.querySelector('.top-menu-bar');
+                    if (bar) {
+                        this._menuRO = new ResizeObserver(() => this._syncMenuHeight());
+                        this._menuRO.observe(bar);
+                    }
+                }
+
+                // XP iframe 主题同步：响应子应用主题请求，并在 iframe 载入后推送一次
+                window.addEventListener('message', (e) => {
+                    const d = e && e.data;
+                    if (!d) return;
+                    if (d.type === 'xp-theme-request') this._pushThemeToXp();
+                    // XP 子页请求把档案长图保存到相册（复用攒抽计算器的原生通道）
+                    if (d.type === 'xp-save-image' && typeof d.dataUrl === 'string') {
+                        this._xpSaveSource = e.source || null;
+                        this.saveXpImageToGallery(d.dataUrl);
+                    }
+                });
+                this.$nextTick(() => {
+                    const f = document.querySelector('.xp-frame');
+                    if (f) f.addEventListener('load', () => this._pushThemeToXp());
+                });
+
                 // 旧版月卡数据迁移：monthlyCardCount → 剩余天数 / 提前购买张数
                 try {
                     const saved = localStorage.getItem('gachaCalculatorData');
