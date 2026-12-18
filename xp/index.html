@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12080b">
+<title>从夯到拉 · 无期迷途XP报告</title>
+<meta name="description" content="从夯到拉 · 无期迷途XP报告：两两比较或多人排序，排出你的《无期迷途》禁闭者五档喜好，全部在浏览器本地计算。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%2312080b'/%3E%3Cpath d='M32 8 56 32 32 56 8 32Z' fill='none' stroke='%23d34a5a' stroke-width='4'/%3E%3Cpath d='M32 21 43 32 32 43 21 32Z' fill='%23d34a5a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ==================== 开局向导 ==================== -->
+<div id="wizard" class="screen wizard">
+  <div class="wiz orn">
+    <button id="btn-resume" class="ghost wiz-resume hidden">← 返回当前这一局</button>
+    <div class="wiz-head">
+      <div class="kicker">MBCC 禁闭者观察档案 · 局长偏好排序</div>
+      <h1>从<span class="a">夯</span>到<span class="b">拉</span></h1>
+      <div class="wiz-sub" id="wiz-intro"></div>
+      <div class="wiz-note">
+        据观察，局长需两两比较，或一次排 3–5 位禁闭者，档案据此划分五档。局长不必排完——过了「基础档案线」就能取结果。
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-label"><i>1</i><span id="step-dataset-label">圈定观察对象</span></div>
+      <div id="dimtabs" class="dims"></div>
+      <div id="dimvals" class="values"></div>
+      <div id="custom-tools" class="custom-tools hidden">
+        <span class="custom-hint">请局长点选要纳入档案的禁闭者</span>
+        <button class="ghost tiny" id="btn-custom-all">全选</button>
+        <button class="ghost tiny" id="btn-custom-none">清空</button>
+      </div>
+      <div id="custom" class="custom hidden"></div>
+      <div id="active-filters" class="active-filters"></div>
+      <div class="count-line">
+        已圈定 <b id="cnt">0</b> 位
+        <button class="ghost tiny hidden" id="btn-clear">清空筛选</button>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-label"><i>2</i><span>选定盘问方式</span></div>
+      <div id="modes" class="modes">
+        <button class="mode" data-mode="1v1"><b>1v1</b><span>二选一，最省力，题最多。海拉常靠这个蒙混过关</span><em></em></button>
+        <button class="mode" data-mode="r3"><b>3 位排序</b><span>一次排三位，适合局长不想太费脑的场合</span><em></em></button>
+        <button class="mode sel" data-mode="r4"><b>4 位排序</b><span>题最少，但一次要想四件事。据称海拉常在此处卡壳</span><em></em></button>
+        <button class="mode" data-mode="r5"><b>5 位排序</b><span>一次排五位，最费脑。海拉成功后一般会说「也就那样」</span><em></em></button>
+      </div>
+    </div>
+
+    <div class="go">
+      <button id="btn-start" disabled>开始盘问</button>
+      <div class="go-note" id="gonote"></div>
+    </div>
+
+    <div class="wiz-foot" id="wiz-foot"></div>
+  </div>
+</div>
+
+<!-- ==================== 答题界面 ==================== -->
+<div id="game" class="screen game hidden">
+  <header class="bar">
+    <div class="brand">从<span class="a">夯</span>到<span class="b">拉</span></div>
+    <div class="progress-wrap">
+      <div class="progress">
+        <div class="fill" id="pfill"></div>
+        <div class="tick" id="ptick"><span>基础档案线</span></div>
+      </div>
+      <div class="progress-text" id="ptext">准备开始…</div>
+    </div>
+    <div class="baractions">
+      <button class="ghost" id="btn-rescope" title="返回范围选择，重新圈定禁闭者">改范围</button>
+      <button class="ghost" id="btn-undo" title="回退上一题">↶ 悔棋</button>
+      <button class="ghost accent" id="btn-report">看档案</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- 1v1 -->
+    <div id="q1v1" class="q1v1 hidden">
+      <button class="pick" id="pick-left">
+        <div class="frame">
+          <div class="tile"><span class="emoji"></span></div>
+          <div class="hintbar">选这个</div>
+        </div>
+        <div class="pname"></div>
+        <div class="pmeta"></div>
+      </button>
+      <div class="mid">
+        <div class="vs">VS</div>
+        <button class="tie" id="btn-tie">差不多</button>
+      </div>
+      <button class="pick" id="pick-right">
+        <div class="frame">
+          <div class="tile"><span class="emoji"></span></div>
+          <div class="hintbar">选这个</div>
+        </div>
+        <div class="pname"></div>
+        <div class="pmeta"></div>
+      </button>
+    </div>
+
+    <!-- 多人排序 -->
+    <div id="qrank" class="qrank hidden">
+      <div class="qtitle">据观察，局长需按偏爱程度依次点击——从<b>最想带走</b>的那位开始</div>
+      <div id="rankrow" class="rankrow"></div>
+      <div class="rankhint" id="rankhint">第 1 个 = 局长最偏爱的那位</div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="counter" id="counter"></div>
+  </footer>
+</div>
+
+<!-- ==================== 报告 ==================== -->
+<div id="report" class="screen report hidden">
+  <div class="rp">
+    <div class="rp-top">
+      <button class="ghost" id="btn-back">← 继续盘问</button>
+      <div class="rp-acts">
+        <button class="ghost accent" id="btn-share">生成档案长图</button>
+        <button class="ghost danger" id="btn-restart">换一局</button>
+      </div>
+    </div>
+    <div id="rp-body"></div>
+  </div>
+</div>
+
+<!-- ==================== 过了基础线的岔路 ==================== -->
+<div id="basicdlg" class="overlay hidden">
+  <div class="dlg orn">
+    <div class="dlg-kicker">档案已初具雏形</div>
+    <div class="dlg-title">可以出档案了</div>
+    <p class="dlg-text">
+      据观察，目前准确度大概是「能把局长偏爱的和嫌弃的排开」。<br>
+      继续排下去，分界线附近那几位会越来越确定，五档也会更稳。局长若此时选择收手，海拉予以理解，但不予赞同。
+    </p>
+    <div class="dlg-acts">
+      <button class="ghost" id="dlg-report">现在就看</button>
+      <button class="ghost accent" id="dlg-continue">继续盘问</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 分享长图 ==================== -->
+<div id="share" class="overlay share hidden">
+  <div class="share-box">
+    <div class="share-bar">
+      <span>档案长图已生成 · 点击「带走档案」保存到手机相册</span>
+      <button class="ghost tiny" id="share-close">关闭</button>
+    </div>
+    <div class="share-view"><img id="share-img" alt="分享长图"></div>
+    <div class="share-acts">
+      <a class="ghost accent" id="share-dl" download="局长XP观察档案.png">带走档案</a>
+      <button class="ghost hidden" id="share-native">分享…</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/linalg.js"></script>
+<script src="js/data.js"></script>
+<script src="js/mbti.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/share.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
