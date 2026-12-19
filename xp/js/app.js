@@ -291,7 +291,9 @@
           tot += 1;
           if (a.y === 0) { if (th[a.i] < th[a.j]) contra += 1; }
           else if (a.y === 2) { if (th[a.i] > th[a.j]) contra += 1; }
-        } else {
+        } else if (a.kind === "rank" && Array.isArray(a.order)) {
+          /* 兼容旧存档：早期版本含 kind:"skip" 的记录没有 order 字段，
+             必须跳过，否则 a.order.length 会抛错导致档案无法打开。 */
           for (let x = 0; x < a.order.length; x++) {
             for (let y = x + 1; y < a.order.length; y++) {
               tot += 1;
@@ -1465,6 +1467,8 @@
     if (!session) showWizard(null, "r4");
     /* 不再全量预加载 165 张头像：prepareImages() 已提供内嵌 data URL，
        由 imgMarkup 的 loading="lazy" 按视口按需解码，避免启动时一次性内存与解码开销。 */
+    // 页面状态已恢复（向导或答题页），收尾启动加载屏
+    if (typeof window.__xpBootDone === 'function') window.__xpBootDone();
   }
 
   /* 调试 / 自动化钩子 */
