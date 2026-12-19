@@ -72,6 +72,9 @@
       <div class="progress-text" id="ptext">准备开始…</div>
     </div>
     <div class="baractions">
+      <button class="ghost qquiet" id="btn-quiet" type="button" aria-pressed="false" title="开启后不再弹出超时提醒与跳过提示">
+        <span class="qquiet-dot" aria-hidden="true"></span><span class="qquiet-label">免打扰</span>
+      </button>
       <button class="ghost" id="btn-rescope" title="返回范围选择，重新圈定禁闭者">改范围</button>
       <button class="ghost" id="btn-undo" title="回退上一题">↶ 悔棋</button>
       <button class="ghost accent" id="btn-report">看档案</button>
@@ -143,7 +146,7 @@
       <button class="ghost accent" id="timeout-reroll">重新出题！</button>
       <button class="ghost danger" id="timeout-indifferent">全部无感！</button>
       <button class="ghost" id="timeout-snooze">继续想想</button>
-      <button class="ghost hidden" id="timeout-mute">别打扰我！</button>
+      <button class="ghost" id="timeout-mute">别打扰我！</button>
     </div>
   </div>
 </div>
