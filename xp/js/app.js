@@ -33,15 +33,7 @@
   const MIN_ITEMS = 8;
   const MIN_ANSWERS = 10;
   const STORE_KEY = "hangla." + (DATA.id || "hsr") + ".session.v1";
-  const MUTE_KEY = "hangla." + (DATA.id || "hsr") + ".timeout_muted.v1";
-  const TIMEOUT_STATE_KEY = "hangla." + (DATA.id || "hsr") + ".timeout_state.v1";
   const ITEM_BY_ID = new Map(DATA.items.map((it) => [it.id, it]));
-
-  /* 超时卡住提示：10s 未选 / 20s 未选完；每次「继续想想」把下次等待加长一档 */
-  const TIMEOUT_T1 = 10000;
-  const TIMEOUT_T2 = 20000;
-  const TIMEOUT_STEP = 10000;
-  const TIMEOUT_MAX_SNOOZE = 5;
 
   /* ================= 小工具 ================= */
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -129,13 +121,6 @@
       this.rng = LA.rng((Date.now() ^ ((Math.random() * 0xffffffff) >>> 0)) >>> 0);
       this.ranker = new Ranker(items.length);
       this.flipHist = [];
-      this.skipRecent = [];
-      this.skipPenalty = new Map();
-      this.indifferent = {};
-    }
-
-    skipLimit() {
-      return Math.max(1, Math.min(5, Math.floor(this.items.length / 3)));
     }
 
     card(i) {
@@ -147,30 +132,7 @@
       if (this.pending) return this.pending;
       const n = this.items.length;
       const k = Math.max(2, Math.min(this.k, n));
-      /* 跳过/无感题只临时压低出题打分（核心对与贪心补位都压），避免连续重出同一组；
-         算完即恢复 ask/pairSeen，不污染真实答题的 θ/Sigma/进度。 */
-      const origSeen = new Map(this.ranker.pairSeen);
-      const origAsk = this.ranker.ask.slice();
-      const penalize = (i, by) => { this.ranker.ask[i] += by; };
-      for (const [i, c] of this.skipPenalty) {
-        if (c > 0) penalize(i, c * 2);
-      }
-      let idx = this.ranker.nextSet(k, this.rng, this.answers.length, this.props);
-      for (let t = 0; t < 24; t++) {
-        const key = idx.slice().sort((a, b) => a - b).join(",");
-        if (this.skipRecent.indexOf(key) < 0) break;
-        for (const i of idx) penalize(i, 2 + t);
-        for (let a = 0; a < idx.length; a++) {
-          for (let b = a + 1; b < idx.length; b++) {
-            const pk = Math.min(idx[a], idx[b]) * n + Math.max(idx[a], idx[b]);
-            this.ranker.pairSeen.set(pk, (this.ranker.pairSeen.get(pk) || 0) + 2 + t);
-          }
-        }
-        idx = this.ranker.nextSet(k, this.rng, this.answers.length, this.props);
-      }
-      this.ranker.ask = origAsk;
-      this.ranker.pairSeen.clear();
-      for (const [pk, v] of origSeen) this.ranker.pairSeen.set(pk, v);
+      const idx = this.ranker.nextSet(k, this.rng, this.answers.length, this.props);
       this.qseq += 1;
       if (this.k <= 2) {
         this.pending = {
@@ -237,61 +199,11 @@
       return true;
     }
 
-    /* 超时跳过：reroll = 单纯换一题；indifferent = 给本题所有人各记一次「无感」再换一题。
-       两者都不写入任何比较观测，θ / Sigma / ask / pairSeen 完全不变。 */
-    skipQuestion(verdict) {
-      const p = this.pending;
-      if (!p) return false;
-      const v = verdict === "indifferent" ? "indifferent" : "reroll";
-      const ids = p.kind === "1v1" ? [p.i, p.j] : p.items.slice();
-      const key = ids.slice().sort((a, b) => a - b).join(",");
-      if (v === "indifferent") {
-        for (const i of ids) {
-          const id = this.items[i].id;
-          this.indifferent[id] = (this.indifferent[id] || 0) + 1;
-        }
-      }
-      this.answers.push({
-        kind: "skip", q: p, ids: ids.slice(), verdict: v,
-        latency: 0, ts: Date.now(),
-      });
-      this.skipRecent.push(key);
-      if (this.skipRecent.length > this.skipLimit()) {
-        this.skipRecent = this.skipRecent.slice(-this.skipLimit());
-      }
-      for (const i of ids) {
-        this.skipPenalty.set(i, Math.min(8, (this.skipPenalty.get(i) || 0) + 1));
-      }
-      this.pending = null;
-      return true;
-    }
-
     undo() {
       if (!this.answers.length) return false;
       const a = this.answers.pop();
-      if (a.kind === "skip") {
-        const ids = a.ids || (a.q ? (a.q.kind === "1v1" ? [a.q.i, a.q.j] : a.q.items || []) : []);
-        if (a.verdict === "indifferent") {
-          for (const i of ids) {
-            const id = this.items[i] && this.items[i].id;
-            if (id && this.indifferent[id]) {
-              this.indifferent[id] -= 1;
-              if (this.indifferent[id] <= 0) delete this.indifferent[id];
-            }
-          }
-        }
-        const key = ids.slice().sort((x, y) => x - y).join(",");
-        const at = this.skipRecent.lastIndexOf(key);
-        if (at >= 0) this.skipRecent.splice(at, 1);
-        for (const i of ids) {
-          const c = (this.skipPenalty.get(i) || 0) - 1;
-          if (c <= 0) this.skipPenalty.delete(i);
-          else this.skipPenalty.set(i, c);
-        }
-      } else {
-        this.ranker.pop();
-      }
-      this.pending = a.q && (a.q.kind === a.kind || a.kind === "skip") ? a.q : null;
+      this.ranker.pop();
+      this.pending = a.q && a.q.kind === a.kind ? a.q : null;
       this.flipHist = this.flipHist.filter((x) => x[0] <= this.answers.length);
       return true;
     }
@@ -351,11 +263,8 @@
     }
 
     quality() {
-      const all = this.answers;
-      const ans = all.filter((a) => a.kind !== "skip");
-      const skips = all.length - ans.length;
-      if (!ans.length && !skips) return null;
-      if (!ans.length) return { skips };
+      const ans = this.answers;
+      if (!ans.length) return null;
       const lat = ans.map((a) => (a.latency || 0) / 1000).sort((a, b) => a - b);
       const med = lat.length % 2
         ? lat[(lat.length - 1) / 2]
@@ -393,7 +302,6 @@
       }
       q.contradiction = r3(contra / Math.max(tot, 1));
       q.covered = this.ranker.ask.reduce((c, v) => c + (v > 0 ? 1 : 0), 0);
-      q.skips = skips;
       return q;
     }
 
@@ -426,11 +334,10 @@
       const st = this.stats();
       const xp = Analysis.build(this.items, this.ranker.theta, this.ranker.Sigma, s.tier, DATA.attrs);
       return {
-        n, mode: this.mode, answered: this.answers.filter((a) => a.kind !== "skip").length,
+        n, mode: this.mode, answered: this.answers.length,
         elapsedMin: this.elapsedMin(), tau: s.tau, flip: s.flip,
         basic: st.basic, fine: st.fine, progress: st.progress, decided: st.decided,
         sizes: s.sizes, tiers,
-        indifferent: Object.assign({}, this.indifferent),
         cards: cards.map((c) => ({
           ...c, rankLo: Math.round(c.rankLo), rankHi: Math.round(c.rankHi),
         })),
@@ -445,9 +352,6 @@
         mode: this.mode, answers: this.answers, pending: this.pending,
         qseq: this.qseq, basicPrompted: this.basicPrompted,
         startedAt: this.startedAt, filterSpec: this.filterSpec,
-        skipRecent: this.skipRecent.slice(),
-        skipPenalty: Array.from(this.skipPenalty.entries()),
-        indifferent: Object.assign({}, this.indifferent),
       };
     }
 
@@ -475,22 +379,6 @@
       s.rng = LA.rng((Date.now() ^ 0x9e3779b9) >>> 0);
       s.ranker = new Ranker(n);
       s.flipHist = [];
-      s.skipRecent = Array.isArray(raw.skipRecent) ? raw.skipRecent.filter((x) => typeof x === "string").slice(-5) : [];
-      s.skipPenalty = new Map();
-      if (Array.isArray(raw.skipPenalty)) {
-        for (const pair of raw.skipPenalty) {
-          if (Array.isArray(pair) && inRange(pair[0]) && Number.isInteger(pair[1]) && pair[1] > 0) {
-            s.skipPenalty.set(pair[0], Math.min(8, pair[1]));
-          }
-        }
-      }
-      s.indifferent = {};
-      if (raw.indifferent && typeof raw.indifferent === "object") {
-        for (const id of Object.keys(raw.indifferent)) {
-          const c = Number(raw.indifferent[id]);
-          if (ITEM_BY_ID.has(id) && Number.isInteger(c) && c > 0) s.indifferent[id] = c;
-        }
-      }
 
       for (const a of raw.answers || []) {
         if (!a || !a.kind) return null;
@@ -555,26 +443,6 @@
   let shareDataUrl = null;
   let saveInFlight = false;
   let tipEl = null;
-
-  /* 超时提示状态：snoozeCount 控制下次等待变长，promptCount 决定第几次起显示「别打扰我！」 */
-  let timeoutTimer = null;
-  let timerAnchor = 0;
-  let snoozeCount = 0;
-  let promptCount = 0;
-  let timeoutDlgOpen = false;
-  let timeoutMuted = false;
-  try {
-    timeoutMuted = localStorage.getItem(MUTE_KEY) === "1";
-    const ts = JSON.parse(localStorage.getItem(TIMEOUT_STATE_KEY) || "null");
-    if (ts && Number.isInteger(ts.snooze)) snoozeCount = clamp(ts.snooze, 0, TIMEOUT_MAX_SNOOZE);
-    if (ts && Number.isInteger(ts.prompts)) promptCount = Math.max(0, ts.prompts);
-  } catch (_) {}
-
-  function saveTimeoutState() {
-    try {
-      localStorage.setItem(TIMEOUT_STATE_KEY, JSON.stringify({ snooze: snoozeCount, prompts: promptCount }));
-    } catch (_) {}
-  }
 
   const wiz = {
     tab: "all",
@@ -854,8 +722,6 @@
   }
 
   function showWizard(spec, mode) {
-    clearTimeoutTimers();
-    hideTimeoutDlg();
     resetWizardState(spec, mode || (session ? session.mode : "r4"));
     $("#game").classList.add("hidden");
     $("#report").classList.add("hidden");
@@ -865,8 +731,6 @@
   }
 
   function showGame() {
-    clearTimeoutTimers();
-    hideTimeoutDlg();
     $("#wizard").classList.add("hidden");
     $("#report").classList.add("hidden");
     $("#game").classList.remove("hidden");
@@ -878,104 +742,6 @@
     session = new Session(items, mode, snapshotWizard());
     saveSession();
     showGame();
-    applyStats(session.stats(), false);
-    renderQuestion(session.publicQuestion());
-  }
-
-  /* ================= 超时卡住提示 ================= */
-  function timeoutThresholds() {
-    const s = Math.min(snoozeCount, TIMEOUT_MAX_SNOOZE);
-    return [TIMEOUT_T1 + s * TIMEOUT_STEP, TIMEOUT_T2 + s * TIMEOUT_STEP * 2];
-  }
-
-  function clearTimeoutTimers() {
-    if (timeoutTimer) { clearTimeout(timeoutTimer); timeoutTimer = null; }
-  }
-
-  function timeoutBlocked() {
-    if (timeoutMuted || timeoutDlgOpen || !session || !currentQ || busy) return true;
-    if (document.hidden) return true;
-    if ($("#game").classList.contains("hidden")) return true;
-    if (!$("#wizard").classList.contains("hidden")) return true;
-    if (!$("#report").classList.contains("hidden")) return true;
-    if (!$("#share").classList.contains("hidden")) return true;
-    if (!$("#basicdlg").classList.contains("hidden")) return true;
-    return false;
-  }
-
-  function armTimeout() {
-    clearTimeoutTimers();
-    if (timeoutBlocked()) return;
-    timerAnchor = performance.now();
-    const [t1, t2] = timeoutThresholds();
-    const k = currentQ.kind === "1v1" ? 2 : currentQ.items.length;
-    timeoutTimer = setTimeout(() => {
-      timeoutTimer = null;
-      if (timeoutBlocked()) return;
-      if (k > 2 && picked.length === 0) { showTimeoutDlg(t1); return; }
-      const wait2 = Math.max(0, t2 - (performance.now() - timerAnchor));
-      timeoutTimer = setTimeout(() => {
-        timeoutTimer = null;
-        if (timeoutBlocked()) return;
-        const incomplete = k === 2 ? picked.length === 0 : picked.length < k - 1;
-        if (incomplete) showTimeoutDlg(t2);
-      }, wait2);
-    }, t1);
-  }
-
-  function showTimeoutDlg(waitedMs) {
-    clearTimeoutTimers();
-    if (timeoutMuted) return;
-    timeoutDlgOpen = true;
-    promptCount += 1;
-    saveTimeoutState();
-    const sec = Math.round((waitedMs || TIMEOUT_T1) / 1000);
-    $("#timeout-text").textContent =
-      `已经等了 ${sec} 秒还没选完。这一组若是都太喜欢、排不出高低，就「重新出题！」；若是都不感兴趣，就「全部无感！」省事。`;
-    $("#timeoutdlg").classList.remove("hidden");
-  }
-
-  function hideTimeoutDlg() {
-    timeoutDlgOpen = false;
-    $("#timeoutdlg").classList.add("hidden");
-  }
-
-  function snoozeTimeout() {
-    hideTimeoutDlg();
-    snoozeCount = Math.min(snoozeCount + 1, TIMEOUT_MAX_SNOOZE);
-    saveTimeoutState();
-    armTimeout();
-  }
-
-  /* 免打扰开关：与 timeoutMuted 同源，默认关闭（会弹超时提示）。
-     打开后无论如何都不弹超时提示/跳过岔路；状态持久化，网页端与移动端共用同一 UI。 */
-  function renderQuietToggle() {
-    const btn = $("#btn-quiet");
-    if (!btn) return;
-    btn.classList.toggle("on", timeoutMuted);
-    btn.setAttribute("aria-pressed", timeoutMuted ? "true" : "false");
-    const label = btn.querySelector(".qquiet-label");
-    if (label) label.textContent = timeoutMuted ? "免打扰中" : "免打扰";
-    btn.title = timeoutMuted ? "已开启：不再弹出超时提醒，点此恢复" : "开启后不再弹出超时提醒与跳过提示";
-  }
-
-  function setQuietMode(on) {
-    timeoutMuted = !!on;
-    try { localStorage.setItem(MUTE_KEY, timeoutMuted ? "1" : "0"); } catch (_) {}
-    renderQuietToggle();
-    if (timeoutMuted) {
-      hideTimeoutDlg();
-      clearTimeoutTimers();
-    } else {
-      armTimeout();
-    }
-  }
-
-  function skipFromTimeout(verdict) {
-    if (busy || !session || !currentQ) return;
-    hideTimeoutDlg();
-    if (!session.skipQuestion(verdict)) return;
-    saveSession();
     applyStats(session.stats(), false);
     renderQuestion(session.publicQuestion());
   }
@@ -1093,7 +859,6 @@
       if (c.img) { const im = new Image(); im.src = c.img; }
     }
     saveSession();
-    armTimeout();
   }
 
   function answer1v1UI(choice) {
@@ -1149,8 +914,6 @@
     if (allowPrompt && s.basic && session && !session.basicPrompted) {
       session.basicPrompted = true;
       saveSession();
-      clearTimeoutTimers();
-      hideTimeoutDlg();
       $("#basicdlg").classList.remove("hidden");
     }
   }
@@ -1170,8 +933,6 @@
     }
     lastResults = r;
     hideTip();
-    clearTimeoutTimers();
-    hideTimeoutDlg();
     $("#game").classList.add("hidden");
     $("#wizard").classList.add("hidden");
     $("#report").classList.remove("hidden");
@@ -1256,26 +1017,11 @@
         <div class="titems">`);
       if (!items.length) H.push(`<span class="tempty">这一档目前无人入选</span>`);
       for (const c of items) {
-        const indN = (r.indifferent && r.indifferent[c.id]) || 0;
-        const tag = indN ? `<span class="indiff-tag">无感×${indN}</span>` : "";
-        H.push(`<div class="tcard${c.conf < 0.6 ? " amb" : ""}" data-i="${c.i}">${tag}${tileHTML(c, true)}<div class="nm">${esc(c.name)}</div>${c.mbti ? `<div class="mbti-badge">${esc(c.mbti)}</div>` : ""}</div>`);
+        H.push(`<div class="tcard${c.conf < 0.6 ? " amb" : ""}" data-i="${c.i}">${tileHTML(c, true)}<div class="nm">${esc(c.name)}</div>${c.mbti ? `<div class="mbti-badge">${esc(c.mbti)}</div>` : ""}</div>`);
       }
       H.push(`</div></div>`);
     });
     H.push(`</section>`);
-
-    /* ---- 一键无感记录 ---- */
-    const indiffs = r.indifferent || {};
-    const indEntries = Object.keys(indiffs)
-      .map((id) => [ITEM_BY_ID.get(id), indiffs[id]])
-      .filter(([it, n]) => !!it && n > 0);
-    const indTotal = indEntries.reduce((s, [, n]) => s + n, 0);
-    if (indTotal) {
-      H.push(`<section><h2>一键无感记录</h2>
-        <div class="indiff-block">局长共点了 <b>${indTotal}</b> 次「全部无感！」，涉及 <b>${indEntries.length}</b> ${UNIT}。此类跳过只记态度，不计入比较与分档，五档与画像仍按真实排序计算。
-        <div class="indiff-list">${indEntries.map(([it, n]) => `<span class="indiff-chip">${esc(it.name)} ×${n}</span>`).join("")}</div>
-        </div></section>`);
-    }
 
     /* ---- 口味画像 ---- */
     if (xp.dims && xp.dims.length) {
@@ -1340,7 +1086,6 @@
       ["每题中位耗时", `${q.latency_med !== undefined ? q.latency_med.toFixed(1) + " 秒" : "—"}`, ""],
       ["自相矛盾率", q.contradiction !== undefined ? pct(q.contradiction) : "—",
         q.contradiction > 0.3 ? "warn" : q.contradiction < 0.2 ? "good" : ""],
-      ["换题 / 无感跳过", `${q.skips || 0} 题`, ""],
     ];
     if (q.tie_rate !== undefined) {
       cells.push(["「差不多」比例", pct(q.tie_rate), q.tie_rate > 0.35 ? "warn" : ""]);
@@ -1387,9 +1132,8 @@
     tipEl = document.createElement("div");
     tipEl.className = "tip";
     const tiers = (c.tierP || []).map((p, i) => `${esc(TIER_WORDS[i])} ${Math.round(p * 100)}%`).join(" · ");
-    const indN = session && session.indifferent ? (session.indifferent[c.id] || 0) : 0;
     tipEl.innerHTML = `<b>${esc(c.name)}</b><br>第 ${c.rank} 名（90% 区间 ${c.rankLo}–${c.rankHi}）` +
-      `<br>被比较 ${c.asked} 次` + (indN ? `<br>一键无感 ${indN} 次` : "") +
+      `<br>被比较 ${c.asked} 次` +
       `<br><span class="tip-dim">${tiers}</span>`;
     document.body.appendChild(tipEl);
     moveTip(ev);
@@ -1614,24 +1358,9 @@
     };
     $("#dlg-continue").onclick = () => {
       $("#basicdlg").classList.add("hidden");
-      armTimeout();
     };
     $("#basicdlg").addEventListener("click", (e) => {
       if (e.target.id === "basicdlg") $("#basicdlg").classList.add("hidden");
-    });
-
-    $("#btn-quiet").onclick = () => setQuietMode(!timeoutMuted);
-
-    $("#timeout-reroll").onclick = () => skipFromTimeout("reroll");
-    $("#timeout-indifferent").onclick = () => skipFromTimeout("indifferent");
-    $("#timeout-snooze").onclick = snoozeTimeout;
-    $("#timeout-x").onclick = snoozeTimeout;
-    $("#timeoutdlg").addEventListener("click", (e) => {
-      if (e.target.id === "timeoutdlg") snoozeTimeout();
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) clearTimeoutTimers();
-      else armTimeout();
     });
 
     $("#share-close").onclick = closeShare;
@@ -1648,7 +1377,6 @@
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       if (!$("#share").classList.contains("hidden")) { closeShare(); return; }
-      if (!$("#timeoutdlg").classList.contains("hidden")) { snoozeTimeout(); return; }
       if (!$("#basicdlg").classList.contains("hidden")) { $("#basicdlg").classList.add("hidden"); return; }
       if (!$("#report").classList.contains("hidden")) { closeReport(); return; }
     });
@@ -1717,7 +1445,6 @@
   async function boot() {
     setupThemeSync();
     initStatic();
-    renderQuietToggle();
     bindEvents();
     await prepareImages();
     const saved = loadSavedSession();
@@ -1747,11 +1474,6 @@
     get currentQuestion() { return currentQ; },
     get busy() { return busy; },
     get shareBlob() { return shareBlob; },
-    get snoozeCount() { return snoozeCount; },
-    get promptCount() { return promptCount; },
-    get timeoutMuted() { return timeoutMuted; },
-    get timeoutThresholds() { return timeoutThresholds(); },
-    showTimeoutDlg: () => showTimeoutDlg(TIMEOUT_T1),
     startAll(mode) {
       wiz.mode = MODE_K[mode] ? mode : "r4";
       wiz.tab = "all";
