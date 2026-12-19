@@ -130,6 +130,24 @@
   </div>
 </div>
 
+<!-- ==================== 超时卡住时的岔路 ==================== -->
+<div id="timeoutdlg" class="overlay hidden">
+  <div class="dlg orn">
+    <button type="button" class="dlg-x" id="timeout-x" aria-label="关闭">×</button>
+    <div class="dlg-kicker">卡住了？</div>
+    <div class="dlg-title">这一题不好选</div>
+    <p class="dlg-text" id="timeout-text">
+      这一组似乎很难抉择。掌柜可以换一组重来，也可以直接把这几位都标成「无感」省事。
+    </p>
+    <div class="dlg-acts">
+      <button class="ghost accent" id="timeout-reroll">重新出题！</button>
+      <button class="ghost danger" id="timeout-indifferent">全部无感！</button>
+      <button class="ghost" id="timeout-snooze">继续想想</button>
+      <button class="ghost hidden" id="timeout-mute">别打扰我！</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== 过了基础线的岔路 ==================== -->
 <div id="basicdlg" class="overlay hidden">
   <div class="dlg orn">
