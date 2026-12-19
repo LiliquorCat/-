@@ -971,11 +971,6 @@
     }
   }
 
-  function muteTimeout() {
-    setQuietMode(true);
-    showToast("已开启免打扰，不再自动提醒；需要时点顶栏「免打扰」恢复");
-  }
-
   function skipFromTimeout(verdict) {
     if (busy || !session || !currentQ) return;
     hideTimeoutDlg();
@@ -1630,7 +1625,6 @@
     $("#timeout-reroll").onclick = () => skipFromTimeout("reroll");
     $("#timeout-indifferent").onclick = () => skipFromTimeout("indifferent");
     $("#timeout-snooze").onclick = snoozeTimeout;
-    $("#timeout-mute").onclick = muteTimeout;
     $("#timeout-x").onclick = snoozeTimeout;
     $("#timeoutdlg").addEventListener("click", (e) => {
       if (e.target.id === "timeoutdlg") snoozeTimeout();
