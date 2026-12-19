@@ -925,13 +925,13 @@
 
   function showTimeoutDlg(waitedMs) {
     clearTimeoutTimers();
+    if (timeoutMuted) return;
     timeoutDlgOpen = true;
     promptCount += 1;
     saveTimeoutState();
     const sec = Math.round((waitedMs || TIMEOUT_T1) / 1000);
     $("#timeout-text").textContent =
       `已经等了 ${sec} 秒还没选完。这一组若是都太喜欢、排不出高低，就「重新出题！」；若是都不感兴趣，就「全部无感！」省事。`;
-    $("#timeout-mute").classList.toggle("hidden", promptCount < 2);
     $("#timeoutdlg").classList.remove("hidden");
   }
 
@@ -947,12 +947,33 @@
     armTimeout();
   }
 
+  /* 免打扰开关：与 timeoutMuted 同源，默认关闭（会弹超时提示）。
+     打开后无论如何都不弹超时提示/跳过岔路；状态持久化，网页端与移动端共用同一 UI。 */
+  function renderQuietToggle() {
+    const btn = $("#btn-quiet");
+    if (!btn) return;
+    btn.classList.toggle("on", timeoutMuted);
+    btn.setAttribute("aria-pressed", timeoutMuted ? "true" : "false");
+    const label = btn.querySelector(".qquiet-label");
+    if (label) label.textContent = timeoutMuted ? "免打扰中" : "免打扰";
+    btn.title = timeoutMuted ? "已开启：不再弹出超时提醒，点此恢复" : "开启后不再弹出超时提醒与跳过提示";
+  }
+
+  function setQuietMode(on) {
+    timeoutMuted = !!on;
+    try { localStorage.setItem(MUTE_KEY, timeoutMuted ? "1" : "0"); } catch (_) {}
+    renderQuietToggle();
+    if (timeoutMuted) {
+      hideTimeoutDlg();
+      clearTimeoutTimers();
+    } else {
+      armTimeout();
+    }
+  }
+
   function muteTimeout() {
-    hideTimeoutDlg();
-    timeoutMuted = true;
-    try { localStorage.setItem(MUTE_KEY, "1"); } catch (_) {}
-    clearTimeoutTimers();
-    showToast("已不再自动提醒，需要时点「继续盘问」即可");
+    setQuietMode(true);
+    showToast("已开启免打扰，不再自动提醒；需要时点顶栏「免打扰」恢复");
   }
 
   function skipFromTimeout(verdict) {
@@ -1604,6 +1625,8 @@
       if (e.target.id === "basicdlg") $("#basicdlg").classList.add("hidden");
     });
 
+    $("#btn-quiet").onclick = () => setQuietMode(!timeoutMuted);
+
     $("#timeout-reroll").onclick = () => skipFromTimeout("reroll");
     $("#timeout-indifferent").onclick = () => skipFromTimeout("indifferent");
     $("#timeout-snooze").onclick = snoozeTimeout;
@@ -1700,6 +1723,7 @@
   async function boot() {
     setupThemeSync();
     initStatic();
+    renderQuietToggle();
     bindEvents();
     await prepareImages();
     const saved = loadSavedSession();
