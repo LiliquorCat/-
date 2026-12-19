@@ -88,6 +88,9 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimum-scale=1.0, viewport-fit=cover">
     <title>海拉的零花钱</title>
+    <!-- 站点图标：与 APP 封面一致，避免浏览器显示默认地球图标 -->
+    <link rel="icon" type="image/png" href="icons/appfengmian.png">
+    <link rel="apple-touch-icon" href="icons/appfengmian.png">
     <!-- Open Graph 元标签 - 用于QQ分享显示 -->
     <meta property="og:title" content="海拉的零花钱">
     <meta property="og:description" content="无期迷途攒抽计算器、礼包性价比与局长XP报告">
@@ -104,8 +107,8 @@
     <script src="vue.global.prod.js"></script>
     
     <script>
-    // 应用版本号（与热更新 version.json 的 versionCode 对应：23 → 1.23）
-    const APP_VERSION = '1.23';
+    // 应用版本号（与热更新 version.json 的 versionCode 对应：24 → 1.24）
+    const APP_VERSION = '1.24';
 
     // 导出图片专用的内嵌图标（缩略图 base64，用于手绘导出图）
     const EXPORT_ICON_DATA = {
@@ -347,8 +350,12 @@
             width: 100%;
             height: 100%;
             border: 0;
-            background: #12080b;
+            /* iframe 加载期间不再黑屏：用与页面一致的底色过渡 */
+            background: transparent;
         }
+        /* XP 嵌入页在 iframe 加载完成前显示页面底色，避免黑色闪现 */
+        .xp-embed-page{background:#f5f7fa}
+        body:not(.light-mode) .xp-embed-page{background:#1a1a1a}
 
         /* 页面内容区域 */
         .page-content {
@@ -394,6 +401,8 @@
         .info-feature-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px;
         }
+        /* 说明文字后紧跟卡片网格时，补上与标题下相同的间距 */
+        .info-lead + .info-feature-grid { margin-top: 14px; }
         .info-feature {
             display: flex; align-items: flex-start; gap: 10px; padding: 12px;
             border-radius: 12px; background: var(--va-surface-2); border: 1px solid var(--va-border);
@@ -4358,6 +4367,8 @@
                 position: static;
                 transform: none;
                 text-align: center;
+                /* inline-flex 容器内部不受 text-align 控制，需 justify-content 才能让图标+文字整体居中 */
+                justify-content: center;
                 flex: 1;
             }
 
@@ -4377,7 +4388,9 @@
         /* === 计算器页面移动端适配 === */
         @media (max-width: 768px) {
             .gacha-calculator {
-                margin-top: 60px;
+                /* 初始位置与吸顶共用同一值源 --xp-menu-h，真机顶栏无论多高都严格一致、零位移：
+                   初始 top = page-wrapper(70) + margin-top + padding(10) = --xp-menu-h */
+                margin-top: calc(var(--xp-menu-h, 56px) - 80px);
                 padding: 10px;
                 background: transparent;
             }
@@ -6109,12 +6122,14 @@
         @media (max-width: 480px) {
             .gacha-calculator {
                 padding: 5px;
-                margin-top: 55px;
+                /* 与 768px 断点同理：初始 top = 70 + margin-top + 5 = --xp-menu-h，与吸顶严格一致 */
+                margin-top: calc(var(--xp-menu-h, 56px) - 75px);
                 background: transparent;
             }
             
             .sticky-panel {
-                top: 65px; /* 更小屏幕调整顶部距离 */
+                /* 统一跟随实测顶栏高度，避免与 768px 断点 top 不一致造成吸顶位移 */
+                top: var(--xp-menu-h, 56px);
                 max-height: calc(100vh - 75px);
             }
             
@@ -6552,20 +6567,18 @@
             border: 1px solid var(--va-border); font-size: 12px; color: var(--va-muted); white-space: nowrap;
         }
         .va-stat b { color: var(--va-text); font-size: 15px; margin-left: 5px; }
-        .va-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-        .va-filters, .va-sorts { display: flex; flex-wrap: wrap; gap: 6px; }
+        .va-toolbar { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+        .va-filters, .va-sorts, .va-index-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .va-chip, .va-sort, .va-dir {
             border: 1px solid var(--va-border); background: var(--va-surface); color: var(--va-muted);
             border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; transition: .2s;
         }
         .va-chip small { font-size: 10px; opacity: .7; }
         .va-chip:hover, .va-sort:hover, .va-dir:hover { color: var(--va-text); border-color: var(--va-accent); }
+        /* 三种索引选中态统一：主强调色背景 + 白字（深浅主题下均清晰） */
         .va-chip.active, .va-sort.active { background: var(--va-accent); color: #fff; border-color: var(--va-accent); }
         .va-dir { width: 32px; padding: 6px 0; text-align: center; font-size: 14px; }
-        .va-index-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
         .va-index-label { font-size: 11px; color: var(--va-muted); flex: none; }
-        .va-index-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-        .va-index-chips .va-chip.active { background: var(--va-cyan); color: #10232b; border-color: var(--va-cyan); }
         .va-hint { font-size: 11px; color: var(--va-muted); margin: 8px 2px 12px; }
         .va-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 12px; align-items: start; }
         .va-item {
@@ -6690,27 +6703,17 @@
             }
             .va-index-row {
                 flex-wrap: wrap;
-                gap: 8px;
-                margin-top: 8px;
-                background: var(--va-surface);
-                border: 1px solid var(--va-border);
-                border-radius: 12px;
-                padding: 12px;
+                gap: 6px;
             }
-            .va-index-row .va-index-label,
-            .va-filters .va-index-label {
+            /* 三行索引标签统一独占一行，左对齐 */
+            .va-sorts .va-index-label,
+            .va-filters .va-index-label,
+            .va-index-row .va-index-label {
                 flex: 0 0 100%;
                 font-size: 11px;
                 font-weight: 600;
             }
             .va-filters, .va-sorts, .va-index-chips { flex-wrap: wrap; gap: 6px; }
-            .va-sorts::before {
-                content: '排序方式';
-                flex: 0 0 100%;
-                font-size: 11px;
-                font-weight: 600;
-                color: var(--va-muted);
-            }
         }
         @media (max-width: 430px) {
             .va-cover { width: 72px; height: 72px; }
@@ -6974,7 +6977,7 @@
                                 <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 6V4h10v2"/></svg></div><div><b>氪金资源</b><span>各种付费抽卡资源计算</span></div></div>
                                 <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h9"/><path d="M9 13h9"/><path d="M9 17h6"/><path d="M3 6v14"/></svg></div><div><b>其他资源</b><span>前瞻兑换码、版本更新补偿等</span></div></div>
                                 <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg></div><div><b>礼包性价比</b><span>礼包的抽卡性价比、综合性价比对比</span></div></div>
-                                <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.3 5.6.7-4.1 3.9 1.1 5.6L12 15.7 7 18.5l1.1-5.6L4 9l5.6-.7L12 3z"/></svg></div><div><b>局长XP报告</b><span>按稀有度、职业、阵营等维度观察偏好，生成局长专属档案</span></div></div>
+                                <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.3 5.6.7-4.1 3.9 1.1 5.6L12 15.7 7 18.5l1.1-5.6L4 9l5.6-.7L12 3z"/></svg></div><div><b>局长XP报告</b><span>按偏好，生成局长专属档案</span></div></div>
                                 <div class="info-feature"><div class="info-feature-icon"><svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div><div><b>导出图片</b><span>将结果导出为图片，直接保存到相册</span></div></div>
                             </div>
                         </section>
@@ -6984,7 +6987,6 @@
                             <ul class="info-notes">
                                 <li>部分活动资源为<strong class="info-em">估算值</strong>，实际以游戏内为准</li>
                                 <li>数据会<strong class="info-em">自动保存</strong>在本地中</li>
-                                <li><strong class="info-em">局长XP报告</strong>为侧边栏独立页面，偏好结果只保存在本机浏览器</li>
                             </ul>
                         </section>
 
@@ -10393,6 +10395,15 @@
                         </header>
 
                         <div class="va-toolbar">
+                            <div class="va-sorts">
+                                <span class="va-index-label">排序方式</span>
+                                <button v-for="opt in sortOptions" :key="opt.value"
+                                        class="va-sort" :class="{ active: sortType === opt.value }"
+                                        @click="sortPackages(opt.value)">{{ opt.label }}</button>
+                                <button class="va-dir" @click="toggleSortDirection" :title="sortAsc ? '当前升序' : '当前降序'">
+                                    {{ sortAsc ? '↑' : '↓' }}
+                                </button>
+                            </div>
                             <div class="va-filters">
                                 <span class="va-index-label">标签索引</span>
                                 <button v-for="opt in tagOptions" :key="opt.value"
@@ -10401,23 +10412,15 @@
                                     {{ opt.label }} <small>{{ opt.count }}</small>
                                 </button>
                             </div>
-                            <div class="va-sorts">
-                                <button v-for="opt in sortOptions" :key="opt.value"
-                                        class="va-sort" :class="{ active: sortType === opt.value }"
-                                        @click="sortPackages(opt.value)">{{ opt.label }}</button>
-                                <button class="va-dir" @click="toggleSortDirection" :title="sortAsc ? '当前升序' : '当前降序'">
-                                    {{ sortAsc ? '↑' : '↓' }}
-                                </button>
-                            </div>
-                        </div>
-                        <div class="va-index-row">
-                            <span class="va-index-label">版本索引</span>
-                            <div class="va-index-chips">
-                                <button v-for="opt in versionOptions" :key="opt.value"
-                                        class="va-chip" :class="{ active: versionFilter === opt.value }"
-                                        @click="versionFilter = opt.value">
-                                    {{ opt.label }} <small>{{ opt.count }}</small>
-                                </button>
+                            <div class="va-index-row">
+                                <span class="va-index-label">版本索引</span>
+                                <div class="va-index-chips">
+                                    <button v-for="opt in versionOptions" :key="opt.value"
+                                            class="va-chip" :class="{ active: versionFilter === opt.value }"
+                                            @click="versionFilter = opt.value">
+                                        {{ opt.label }} <small>{{ opt.count }}</small>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <p class="va-hint">百分比以 648 元档为基准；数值越高越划算。可按标签或版本筛选，点击卡片展开内含物明细。</p>
@@ -10437,7 +10440,7 @@
 
                                     <div class="va-card" @click="togglePackageDetail(row.pkg.id)">
                                         <div class="va-cover">
-                                            <img :src="row.pkg.image" :alt="row.pkg.name" class="va-cover-img" loading="lazy">
+                                            <img :src="row.pkg.image" :alt="row.pkg.name" class="va-cover-img" loading="lazy" @error="onPackImageError">
                                             <span v-if="row.past" class="va-past-badge">{{ row.pkg.expired ? '已过期' : '往期' }}</span>
                                             <span class="va-cover-price">￥{{ row.pkg.price }}</span>
                                             <span class="va-cover-name">{{ row.pkg.name }}</span>
@@ -11041,6 +11044,14 @@
                         { id: '月度升阶礼包', name: '月度升阶礼包', price: 30, category: '养成', onSale: true,
                           allVersions: true, packTag: '养成补给',
                           items: [ { name: '三阶源质补给箱', quantity: 30 }, { name: '二阶源液补给箱', quantity: 18 }, { name: '一阶源素补给箱', quantity: 18 } ] },
+                        // 秘能淬炼（限购1次，必得搜索令5 + 自选一二选一）
+                        { id: '秘能淬炼', name: '秘能淬炼', price: 45, category: '养成', onSale: true,
+                          version: '三体联动', packTag: '养成补给',
+                          items: [ { name: '搜索令', quantity: 5 } ],
+                          choices: [
+                            [ { name: '狂乱精粹', quantity: 300000 }, { name: '狄斯币', quantity: 300000 }, { name: '高阶材料补给箱', quantity: 36 }, { name: '技能模组Ⅲ', quantity: 72 } ],
+                            [ { name: '狂乱精粹', quantity: 300000 }, { name: '狄斯币', quantity: 300000 }, { name: '高阶材料补给箱', quantity: 36 }, { name: '技能模组Ⅲ', quantity: 72 } ]
+                          ] },
                         // 不要回答Ⅰ
                         { id: '不要回答Ⅰ', name: '不要回答Ⅰ', price: 68, category: '抽卡', onSale: true,
                           version: '三体联动', packTag: '追踪特典',
@@ -11085,6 +11096,46 @@
                         { id: '三体运动Ⅵ', name: '三体运动Ⅵ', price: 648, category: '抽卡', onSale: true,
                           version: '三体联动', packTag: '追踪特典',
                           items: [ { name: '双轨搜索令', quantity: 100 } ] },
+                        // 深渊秘仪礼包Ⅰ（限购2次）
+                        { id: '深渊秘仪礼包Ⅰ', name: '深渊秘仪礼包Ⅰ', price: 6, category: '抽卡', onSale: true,
+                          version: '三体联动', packTag: '追踪特典',
+                          items: [
+                            { name: '搜索令', quantity: 1 },
+                            { name: '异方晶', quantity: 100 },
+                            { name: '狂乱精粹', quantity: 3000 },
+                            { name: '狄斯币', quantity: 3000 },
+                            { name: '低阶材料补给箱', quantity: 10 }
+                          ] },
+                        // 深渊秘仪礼包Ⅱ（限购2次）
+                        { id: '深渊秘仪礼包Ⅱ', name: '深渊秘仪礼包Ⅱ', price: 28, category: '抽卡', onSale: true,
+                          version: '三体联动', packTag: '追踪特典',
+                          items: [
+                            { name: '搜索令', quantity: 4 },
+                            { name: '狂乱精粹', quantity: 20000 },
+                            { name: '狄斯币', quantity: 20000 },
+                            { name: '中阶材料补给箱', quantity: 10 },
+                            { name: '技能模组Ⅲ', quantity: 10 }
+                          ] },
+                        // 深渊秘仪礼包Ⅲ（限购4次）
+                        { id: '深渊秘仪礼包Ⅲ', name: '深渊秘仪礼包Ⅲ', price: 58, category: '抽卡', onSale: true,
+                          version: '三体联动', packTag: '追踪特典',
+                          items: [
+                            { name: '搜索令', quantity: 8 },
+                            { name: '狂乱精粹', quantity: 50000 },
+                            { name: '狄斯币', quantity: 50000 },
+                            { name: '高阶材料补给箱', quantity: 10 },
+                            { name: '技能模组Ⅲ', quantity: 10 }
+                          ] },
+                        // 深渊秘仪礼包Ⅳ（限购4次）
+                        { id: '深渊秘仪礼包Ⅳ', name: '深渊秘仪礼包Ⅳ', price: 98, category: '抽卡', onSale: true,
+                          version: '三体联动', packTag: '追踪特典',
+                          items: [
+                            { name: '搜索令', quantity: 12 },
+                            { name: '狂乱精粹', quantity: 100000 },
+                            { name: '狄斯币', quantity: 100000 },
+                            { name: '超阶材料补给箱', quantity: 10 },
+                            { name: '技能模组Ⅳ', quantity: 10 }
+                          ] },
                         // 智子工程Ⅴ（图片沿用三体运动Ⅴ）
                         { id: '智子工程Ⅴ', name: '智子工程Ⅴ', price: 328, category: '抽卡', onSale: true,
                           version: '三体联动', packTag: '追踪特典',
@@ -11120,6 +11171,10 @@
                         { id: '红岸余晖', name: '红岸余晖', price: 10, category: '外观', onSale: true,
                           version: '三体联动', packTag: '风尚典藏',
                           items: [ { name: '异方晶', quantity: 100 }, { name: '头像', quantity: 3 } ] },
+                        // 烬色华章（头像礼盒：头像 ×4）
+                        { id: '烬色华章', name: '烬色华章', price: 12, category: '外观', onSale: true,
+                          version: '三体联动', packTag: '风尚典藏',
+                          items: [ { name: '异方晶', quantity: 120 }, { name: '头像', quantity: 4 } ] },
                         // 特供组合
                         { id: '特供组合', name: '特供组合', price: 18, category: '抽卡',
                           packTag: '管理局特供',
@@ -14769,7 +14824,8 @@
                 // 切换页面
                 switchPage(page) {
                     this.currentPage = page;
-                    // 保持侧边栏显示状态
+                    // 点击侧边栏任一页面后立即收起侧边栏（桌面与移动端一致）
+                    if (this.showSideMenu) this.showSideMenu = false;
                     // 攒抽计算器用 v-if 切换，切走时饼图 canvas 被销毁；切回来时是全新的空白画布，
                     // 而数据未变化不会触发 watcher，因此这里主动重绘一次扇形图。
                     if (page === 'calculator') {
@@ -15085,6 +15141,13 @@
                     const el = e.target;
                     el.style.display = 'none';
                     if (el.parentNode) el.parentNode.classList.add('icon-missing');
+                },
+                // 礼包封面图加载失败时兜底为「待上架」占位图，避免破图
+                onPackImageError(e) {
+                    const el = e.target;
+                    if (!el || el.dataset.packFallback) return;
+                    el.dataset.packFallback = '1';
+                    el.src = 'icons/待上架.png';
                 },
                 // 切换礼包详情显示
                 togglePackageDetail(packageId) {
