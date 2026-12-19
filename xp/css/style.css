@@ -98,31 +98,6 @@ button:focus-visible,a:focus-visible{outline:2px solid rgba(255,107,107,.7); out
 .ghost.danger:hover{border-color:var(--red); color:#ffa8a8; box-shadow:0 6px 18px -8px rgba(255,107,107,.5)}
 .ghost.tiny{padding:5px 11px; font-size:11.5px}
 
-/* ---- 免打扰开关（答题顶栏）---- */
-.qquiet{
-  display:inline-flex; align-items:center; gap:7px;
-  padding:7px 12px; border-radius:999px;
-}
-.qquiet .qquiet-dot{
-  width:18px; height:18px; border-radius:50%; flex:0 0 auto;
-  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),transparent 60%),#6b7280;
-  border:1px solid var(--line3); box-shadow:inset 0 0 4px rgba(0,0,0,.4);
-  position:relative; transition:.18s ease;
-}
-.qquiet .qquiet-dot::after{
-  content:""; position:absolute; inset:4px; border-radius:50%;
-  background:var(--cream); opacity:.85; transition:.18s ease;
-}
-.qquiet .qquiet-label{font-size:12px; letter-spacing:.02em}
-.qquiet.on{border-color:var(--gold); color:var(--gold-hi)}
-.qquiet.on .qquiet-dot{
-  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.6),transparent 60%),#2f9e6f;
-  border-color:var(--gold); box-shadow:0 0 10px -2px rgba(80,210,150,.7);
-}
-.qquiet.on .qquiet-dot::after{
-  inset:5px; background:#eafff5; opacity:1;
-}
-
 /* ============ 开局向导 ============ */
 #wizard{
   position:fixed; inset:0; z-index:20; overflow:auto;
@@ -640,24 +615,7 @@ button:focus-visible,a:focus-visible{outline:2px solid rgba(255,107,107,.7); out
   content:"?"; position:absolute; top:2px; right:3px; font-size:10px;
   color:var(--gold); background:rgba(0,0,0,.7); border-radius:5px; padding:0 3px;
 }
-.tcard .indiff-tag{
-  position:absolute; top:2px; left:3px; z-index:2; font-size:9px; line-height:1.4;
-  color:#fff; background:rgba(120,120,132,.88); border-radius:4px; padding:1px 4px;
-  letter-spacing:0;
-}
 .tempty{color:var(--dim2); font-size:12px; padding:10px 0}
-.indiff-block{
-  background:rgba(0,0,0,.28); border:1px solid var(--line); border-left:2px solid var(--dim2);
-  padding:14px 18px; margin-bottom:26px; font-size:12.5px; line-height:1.9; color:var(--dim);
-}
-.indiff-block b{color:var(--cream)}
-.indiff-list{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
-.indiff-chip{
-  font-size:11px; padding:3px 8px; border-radius:5px;
-  background:rgba(0,0,0,.3); border:1px solid var(--line2); color:var(--dim);
-}
-body.light-mode .indiff-block{background:#f4f8ff}
-body.light-mode .indiff-chip{background:#ffffff; color:var(--text)}
 
 /* ---- 口味画像 ---- */
 .dnote{font-size:13px; color:var(--dim); line-height:2; margin:0 0 22px}
@@ -777,10 +735,6 @@ body.light-mode .indiff-chip{background:#ffffff; color:var(--text)}
   animation:fadein .18s ease;
 }
 #basicdlg{z-index:55}
-#timeoutdlg{z-index:56}
-#timeoutdlg .dlg-acts{flex-wrap:wrap}
-#timeoutdlg .dlg-acts > *{flex:1 1 44%; min-width:120px; padding:11px 8px}
-#timeoutdlg .dlg-acts > *:last-child{flex:1 1 100%; min-width:0; max-width:calc(50% - 5px)}
 .dlg-x{
   position:absolute; top:10px; right:12px; width:28px; height:28px;
   border:0; background:transparent; color:var(--dim); font-size:20px; line-height:1;
@@ -871,11 +825,6 @@ body.light-mode .indiff-chip{background:#ffffff; color:var(--text)}
   .brand{order:1; font-size:17px; letter-spacing:.14em}
   .baractions{order:2; margin-left:auto; gap:6px}
   .baractions .ghost{padding:6px 9px; font-size:11.5px}
-  .qquiet{padding:6px 8px; gap:0}
-  .qquiet .qquiet-label{display:none}
-  .qquiet .qquiet-dot{width:16px; height:16px}
-  .qquiet .qquiet-dot::after{inset:3.5px}
-  .qquiet.on .qquiet-dot::after{inset:4px}
   .progress-wrap{order:3; flex:1 0 100%; margin-top:11px}
   .progress{margin-top:0; height:8px}
   .progress .tick span{display:none}
@@ -1085,12 +1034,6 @@ body.light-mode .ghost{background:#ffffff; color:#2b6cb0; border-color:var(--lin
 body.light-mode .ghost:hover{background:#eaf3fc; color:#1c4f85; border-color:#2b6cb0}
 body.light-mode .ghost.accent{color:#2b6cb0}
 body.light-mode .ghost.danger:hover{color:#d9485f; border-color:#d9485f}
-body.light-mode .qquiet{color:#5a6b7d; border-color:var(--line2)}
-body.light-mode .qquiet .qquiet-dot{border-color:#9dbadb; box-shadow:inset 0 0 4px rgba(31,45,61,.15)}
-body.light-mode .qquiet .qquiet-dot::after{background:#ffffff}
-body.light-mode .qquiet.on{color:#1c8a5b; border-color:#2f9e6f; background:#eaf8f1}
-body.light-mode .qquiet.on .qquiet-dot{border-color:#1c8a5b; box-shadow:0 0 10px -2px rgba(47,158,111,.6)}
-body.light-mode .qquiet.on .qquiet-dot::after{background:#ffffff}
 body.light-mode .fdot{background:#2b6cb0}
 
 /* 开局向导 */
