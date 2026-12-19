@@ -72,9 +72,6 @@
       <div class="progress-text" id="ptext">准备开始…</div>
     </div>
     <div class="baractions">
-      <button class="ghost qquiet" id="btn-quiet" type="button" aria-pressed="false" title="开启后不再弹出超时提醒与跳过提示">
-        <span class="qquiet-dot" aria-hidden="true"></span><span class="qquiet-label">免打扰</span>
-      </button>
       <button class="ghost" id="btn-rescope" title="返回范围选择，重新圈定禁闭者">改范围</button>
       <button class="ghost" id="btn-undo" title="回退上一题">↶ 悔棋</button>
       <button class="ghost accent" id="btn-report">看档案</button>
@@ -108,7 +105,7 @@
 
     <!-- 多人排序 -->
     <div id="qrank" class="qrank hidden">
-      <div class="qtitle">据观察，局长需按偏爱程度依次点击——从<b>最想带走</b>的那位开始</div>
+      <div class="qtitle">局长需按偏爱程度依次点击——从<b>最想带走</b>的那位开始</div>
       <div id="rankrow" class="rankrow"></div>
       <div class="rankhint" id="rankhint">第 1 个 = 局长最偏爱的那位</div>
     </div>
@@ -130,23 +127,6 @@
       </div>
     </div>
     <div id="rp-body"></div>
-  </div>
-</div>
-
-<!-- ==================== 超时卡住时的岔路 ==================== -->
-<div id="timeoutdlg" class="overlay hidden">
-  <div class="dlg orn">
-    <button type="button" class="dlg-x" id="timeout-x" aria-label="关闭">×</button>
-    <div class="dlg-kicker">卡住了？</div>
-    <div class="dlg-title">这一题不好选</div>
-    <p class="dlg-text" id="timeout-text">
-      这一组似乎很难抉择。掌柜可以换一组重来，也可以直接把这几位都标成「无感」省事。
-    </p>
-    <div class="dlg-acts">
-      <button class="ghost accent" id="timeout-reroll">重新出题！</button>
-      <button class="ghost danger" id="timeout-indifferent">全部无感！</button>
-      <button class="ghost" id="timeout-snooze">继续想想！</button>
-    </div>
   </div>
 </div>
 
