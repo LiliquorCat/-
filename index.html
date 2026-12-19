@@ -104,8 +104,8 @@
     <script src="vue.global.prod.js"></script>
     
     <script>
-    // 应用版本号（与热更新 version.json 的 versionCode 对应：22 → 1.22）
-    const APP_VERSION = '1.22';
+    // 应用版本号（与热更新 version.json 的 versionCode 对应：23 → 1.23）
+    const APP_VERSION = '1.23';
 
     // 导出图片专用的内嵌图标（缩略图 base64，用于手绘导出图）
     const EXPORT_ICON_DATA = {
@@ -459,6 +459,18 @@
             position: absolute;
             left: 50%;
             transform: translateX(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        /* 标题图标与文字垂直居中对齐（gif 用 middle 对齐会偏低） */
+        .menu-title .resource-icon{
+            width: 1.15em;
+            height: 1.15em;
+            margin: 0;
+            vertical-align: middle;
+            flex: 0 0 auto;
         }
 
         /* === 菜单右侧按钮容器 === */
@@ -6779,10 +6791,68 @@
             .vt-basis { font-size: 9px; }
             .vt-search { width: 100%; }
         }
+
+        /* ============ 启动加载屏（Vue 挂载前显示，避免黑屏与未编译模板闪现） ============ */
+        #boot-screen{
+            position:fixed; inset:0; z-index:99999;
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            gap:18px; background:#f4f7fb; color:#2b3a4a;
+            font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+            transition:opacity .28s ease; -webkit-user-select:none; user-select:none;
+        }
+        body:not(.light-mode) #boot-screen{background:#1f2430; color:#e8ecf3}
+        #boot-screen.boot-hide{opacity:0; pointer-events:none}
+        #boot-screen .boot-face{
+            width:120px; height:120px; object-fit:contain;
+            animation:boot-bob 1.6s ease-in-out infinite;
+        }
+        @keyframes boot-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+        #boot-screen .boot-title{font-size:15px; font-weight:600; letter-spacing:.08em}
+        #boot-screen .boot-track{
+            width:min(260px,64vw); height:8px; border-radius:99px; overflow:hidden;
+            background:#dfe7f1;
+        }
+        body:not(.light-mode) #boot-screen .boot-track{background:#394152}
+        #boot-screen .boot-bar{
+            height:100%; width:0%; border-radius:99px;
+            background:linear-gradient(90deg,#7fb4e6,#2b6cb0);
+            transition:width .18s ease;
+        }
+        #boot-screen .boot-pct{font-size:12px; opacity:.72; font-variant-numeric:tabular-nums}
+        @media (prefers-reduced-motion:reduce){
+            #boot-screen .boot-face{animation:none}
+            #boot-screen,#boot-screen .boot-bar{transition:none}
+        }
     </style>
 </head>
 <body class="light-mode">
-    
+
+    <!-- 启动加载屏：纯 HTML/CSS/原生JS，不依赖 Vue；Vue 挂载后由 __hailaLoadingDone() 收尾 -->
+    <div id="boot-screen">
+        <img class="boot-face" src="icons/表情包.png" alt="">
+        <div class="boot-title">海拉的零花钱</div>
+        <div class="boot-track"><div class="boot-bar" id="boot-bar"></div></div>
+        <div class="boot-pct" id="boot-pct">正在整理档案 0%</div>
+    </div>
+    <script>
+    (function(){
+        var bar=document.getElementById('boot-bar'), pct=document.getElementById('boot-pct'), scr=document.getElementById('boot-screen');
+        var v=0, timer=null;
+        function render(){ var n=Math.round(v); if(bar) bar.style.width=n+'%'; if(pct) pct.textContent='正在整理档案 '+n+'%'; }
+        // 未挂载前缓慢爬升到 90%，模拟进度且不会卡住
+        timer=setInterval(function(){
+            if(v<90){ v=Math.min(90, v + Math.max(1, (90-v)*0.12)); render(); }
+        }, 120);
+        window.__hailaLoadingDone=function(){
+            if(timer){clearInterval(timer); timer=null;}
+            v=100; render();
+            setTimeout(function(){ if(scr){ scr.classList.add('boot-hide'); setTimeout(function(){ if(scr&&scr.parentNode) scr.parentNode.removeChild(scr); },300); } }, 120);
+        };
+        // 兜底：8 秒后无论如何收尾，避免异常时卡在加载屏
+        setTimeout(function(){ if(window.__hailaLoadingDone) window.__hailaLoadingDone(); }, 8000);
+    })();
+    </script>
+
     <div id="app">
         <div class="page-wrapper" :class="{ 'with-sidebar': showSideMenu }" @click="handlePageClick">
             <!-- 顶部菜单栏 -->
@@ -16615,6 +16685,8 @@
 
             },
             mounted() {
+                // Vue 已挂载，收尾启动加载屏（进度冲到100%并淡出）
+                if (typeof window.__hailaLoadingDone === 'function') window.__hailaLoadingDone();
                 // 顶栏是 fixed，实测高度随断点/字号变化（桌面约 61px、窄屏约 56px）。
                 // 把真实高度写进 --xp-menu-h，让 XP iframe 恰好贴在顶栏下沿，不露出主应用的网格背景。
                 this._syncMenuHeight = () => {
